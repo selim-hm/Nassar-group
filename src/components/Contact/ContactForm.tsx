@@ -46,9 +46,18 @@ export const ContactForm: React.FC<Props> = ({ locale }) => {
         }
       );
 
-      const data = await res.json();
+      let data: { success?: boolean | string; message?: string } | null = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
 
-      if (res.ok && data.success === "true") {
+      if (
+        res.ok &&
+        data &&
+        (data.success === "true" || data.success === true)
+      ) {
         form.reset();
         setShowSuccess(true);
 
@@ -57,9 +66,10 @@ export const ContactForm: React.FC<Props> = ({ locale }) => {
         }, 2500);
       } else {
         setErrorMsg(
-          isAr
-            ? "حصلت مشكلة أثناء الإرسال، تأكد من تفعيل الإيميل أو جرّب مرة أخرى."
-            : "Something went wrong. Please check that the email is activated or try again."
+          data?.message ||
+            (isAr
+              ? "حصلت مشكلة أثناء الإرسال، تأكد من تفعيل الإيميل أو جرّب مرة أخرى."
+              : "Something went wrong. Please check that the email is activated or try again.")
         );
       }
     } catch {
