@@ -1,9 +1,10 @@
 import { FC } from "react";
 import { Phone, Mail, MapPin, Clock, ArrowUpRight } from "lucide-react";
 import { translations, type Locale } from "@/lib/i18n";
+import { ContactForm } from "./ContactForm";
 
 const contactData = {
-  phone: "01061286191",
+  phone: "+201061286191",
   email: "nassar.advisory.group@gmail.com",
   address: { ar: "مول داون تاون، السادات، المنوفيه، مصر", en: "Downtown Mall, Sadat, Monufia, Egypt" },
   mapEmbedUrl:
@@ -114,6 +115,9 @@ const Contact: FC<Props> = ({ locale }) => {
                   </div>
                 </div>
               </div>
+            </div>
+            <div className="mt-6">
+              <ContactForm locale={locale} />
             </div>
           </div>
 

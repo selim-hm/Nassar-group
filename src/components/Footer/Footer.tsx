@@ -1,4 +1,5 @@
 import { FC } from "react";
+import Link from "next/link";
 import {
   footerLogoUrl,
   footerLogoDarkUrl,
@@ -30,7 +31,7 @@ const Footer: FC<Props> = ({ locale, theme }) => {
             <div>
               <img
                 src={footerLogoSrc}
-                alt={`${businessName} Logo`}
+                alt="Nassar Advisory Group Logo"
                 className="w-36 h-auto object-contain mb-4"
                 loading="lazy"
               />
@@ -54,6 +55,14 @@ const Footer: FC<Props> = ({ locale, theme }) => {
                     </a>
                   </li>
                 ))}
+                <li>
+                  <Link
+                    href="/terms"
+                    className="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition-colors"
+                  >
+                    {t.ui.termsLink}
+                  </Link>
+                </li>
               </ul>
             </nav>
 
@@ -64,9 +73,9 @@ const Footer: FC<Props> = ({ locale, theme }) => {
 
               <div className="flex gap-4 mb-6">
                 {[
-                  { label: "Instagram", href: "#" },
-                  { label: "Facebook", href: "#" },
-                  { label: "LinkedIn", href: "#" },
+                  { label: "Instagram", href: "https://www.instagram.com/nassar.advisory.group/" },
+                  { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61596835031712" },
+                  { label: "LinkedIn", href: "https://www.linkedin.com/company/nassaradvisory/home/?viewAsMember=true" },
                 ].map((link) => {
                   const Icon = socialIconMap[link.label];
                   return (
@@ -85,7 +94,10 @@ const Footer: FC<Props> = ({ locale, theme }) => {
               </div>
 
               <p className="text-xs text-[var(--color-text-secondary)]">
-                © 2026 Mohamed Selim Software Solutions. All rights reserved.
+                {t.footer.rights}
+              </p>
+              <p className="text-xs text-[var(--color-text-secondary)] mt-1">
+                {t.footer.developer}
               </p>
             </div>
           </div>

@@ -44,7 +44,7 @@ const About: FC<Props> = ({ locale }) => {
 
           <div className="relative w-full h-72 sm:h-80 md:h-96 overflow-hidden rounded-xl shadow-2xl">
             <Image
-              src="/about/about.png"
+              src="/about/about30.png"
               alt={t.about.imageAlt}
               fill
               className="object-cover"

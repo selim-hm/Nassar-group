@@ -10,11 +10,7 @@ export default async function CoursePage({
   const { slug } = await params;
   const course = coursesData.find((item) => item.slug === slug);
 
-  if (
-    !course ||
-    slug === "accounting-auditing" ||
-    slug === "talent-development-atd"
-  ) {
+  if (!course) {
     notFound();
   }
 

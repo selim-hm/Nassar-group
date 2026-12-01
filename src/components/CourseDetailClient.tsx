@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { coursesData } from "@/content/coursesData";
 import { headerLogoDarkUrl, headerLogoUrl } from "@/content/siteConfig";
+import { Download, Loader2 } from "lucide-react";
 
 type Locale = "en" | "ar";
 type ThemeMode = "light" | "dark";
@@ -42,56 +43,6 @@ const specialties = [
   "الاستشارات الإدارية",
 ];
 
-const getAudienceLabel = (
-  audience: "individual" | "company",
-  locale: Locale,
-) => {
-  if (locale === "ar") return audience === "individual" ? "فرد" : "شركة";
-  return audience === "individual" ? "Individual" : "Company";
-};
-
-const getEnrollmentLabel = (
-  enrollment: "registered" | "live",
-  locale: Locale,
-) => {
-  if (locale === "ar") return enrollment === "registered" ? "مسجل" : "لايف";
-  return enrollment === "registered" ? "Registered" : "Live";
-};
-
-const getStandardPlans = (
-  plans: (typeof coursesData)[number]["certifications"][number]["plans"],
-) => {
-  const basePlan = plans[0];
-  if (!basePlan) return [];
-
-  const planTypes = [
-    { audience: "individual" as const, enrollment: "registered" as const },
-    { audience: "individual" as const, enrollment: "live" as const },
-    { audience: "company" as const, enrollment: "registered" as const },
-    { audience: "company" as const, enrollment: "live" as const },
-  ];
-
-  return planTypes.map(({ audience, enrollment }) => {
-    const existingPlan = plans.find(
-      (plan) => plan.audience === audience && plan.enrollment === enrollment,
-    );
-
-    if (existingPlan) return existingPlan;
-
-    const isIndividual = audience === "individual";
-    const isRegistered = enrollment === "registered";
-
-    return {
-      ...basePlan,
-      id: `${basePlan.id}-${audience}-${enrollment}`,
-      audience,
-      enrollment,
-      label: `${isIndividual ? "Individual" : "Company"} / ${isRegistered ? "Registered" : "Live"}`,
-      labelAr: `${isIndividual ? "فرد" : "شركة"} / ${isRegistered ? "مسجل" : "لايف"}`,
-    };
-  });
-};
-
 function CourseSelectionFlow({
   course,
   locale,
@@ -101,18 +52,39 @@ function CourseSelectionFlow({
 }) {
   const certifications = course.certifications ?? [];
   const [selectedId, setSelectedId] = useState(certifications[0]?.id ?? "");
-  const [selectedPlanId, setSelectedPlanId] = useState(
-    certifications[0]?.plans?.[0]?.id ?? "",
-  );
   const [showForm, setShowForm] = useState(false);
+
+  const [applicantType, setApplicantType] = useState<"" | "فرد" | "شركة">("");
+  const [companyName, setCompanyName] = useState("");
+  const [traineesCount, setTraineesCount] = useState("");
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const isArabic = locale === "ar";
+  const isCompany = applicantType === "شركة";
 
   const selectedCertification =
     certifications.find((item) => item.id === selectedId) ?? certifications[0];
 
+  const selectedPlan = useMemo(() => {
+    return selectedCertification?.plans?.[0];
+  }, [selectedCertification]);
+
+  const handleApplicantTypeChange = (value: string) => {
+    const nextType = value === "فرد" || value === "شركة" ? value : "";
+    setApplicantType(nextType);
+    if (nextType !== "شركة") {
+      setCompanyName("");
+      setTraineesCount("");
+    }
+  };
+
   const handleSelectCertification = (cert: (typeof certifications)[number]) => {
     setSelectedId(cert.id);
-    setSelectedPlanId(cert.plans?.[0]?.id ?? "");
     setShowForm(false);
+    setErrorMsg(null);
 
     window.setTimeout(() => {
       document
@@ -123,8 +95,8 @@ function CourseSelectionFlow({
 
   const handleEnrollNow = (cert: (typeof certifications)[number]) => {
     setSelectedId(cert.id);
-    setSelectedPlanId(cert.plans?.[0]?.id ?? "");
     setShowForm(true);
+    setErrorMsg(null);
 
     window.setTimeout(() => {
       document
@@ -133,25 +105,216 @@ function CourseSelectionFlow({
     }, 50);
   };
 
-  const standardPlans = useMemo(
-    () => getStandardPlans(selectedCertification?.plans ?? []),
-    [selectedCertification],
-  );
+  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setErrorMsg(null);
 
-  const selectedPlan = useMemo(() => {
-    return (
-      standardPlans.find((item) => item.id === selectedPlanId) ??
-      standardPlans[0]
-    );
-  }, [standardPlans, selectedPlanId]);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
 
-  const isArabic = locale === "ar";
+    const fullNameAr = String(formData.get("fullNameAr") || "").trim();
+    const fullNameEn = String(formData.get("fullNameEn") || "").trim();
+    const phone = String(formData.get("phone") || "").trim();
+    const gender = String(formData.get("gender") || "").trim();
+    const email = String(formData.get("email") || "").trim();
+    const country = String(formData.get("country") || "").trim();
+    const specialty = String(formData.get("specialty") || "").trim();
+    const path = String(formData.get("path") || "").trim();
+
+    if (
+      !applicantType ||
+      !fullNameAr ||
+      !fullNameEn ||
+      !phone ||
+      !gender ||
+      !email ||
+      !country ||
+      !specialty ||
+      !path
+    ) {
+      setErrorMsg(
+        isArabic
+          ? "من فضلك املأ جميع الحقول المطلوبة."
+          : "Please fill in all required fields."
+      );
+      return;
+    }
+
+    if (isCompany && (!companyName.trim() || !traineesCount.trim())) {
+      setErrorMsg(
+        isArabic
+          ? "من فضلك أدخل اسم الشركة وعدد المتدربين."
+          : "Please enter the company name and number of trainees."
+      );
+      return;
+    }
+
+    if (!isCompany) {
+      formData.delete("companyName");
+      formData.delete("traineesCount");
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const res = await fetch(
+        "https://formsubmit.co/ajax/nassar.advisory.group@gmail.com",
+        {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: formData,
+        }
+      );
+
+      const data = await res.json();
+
+      if (res.ok && data.success === "true") {
+        form.reset();
+        setApplicantType("");
+        setCompanyName("");
+        setTraineesCount("");
+        setShowSuccess(true);
+
+        window.setTimeout(() => {
+          window.location.href = "/";
+        }, 2500);
+      } else {
+        setErrorMsg(
+          isArabic
+            ? "حصلت مشكلة أثناء الإرسال، تأكد من تفعيل الإيميل أو جرّب مرة أخرى."
+            : "Something went wrong. Please check that the email is activated or try again."
+        );
+      }
+    } catch {
+      setErrorMsg(
+        isArabic
+          ? "تعذر الاتصال بالخادم، تأكد من اتصال الإنترنت."
+          : "Could not connect to server. Please check your internet connection."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const currentLogo = headerLogoUrl;
 
   if (!selectedCertification) return null;
 
   return (
     <div className="space-y-8">
+      <style>{`
+        .success-overlay {
+          position: fixed;
+          inset: 0;
+          background: rgba(15, 23, 42, 0.65);
+          backdrop-filter: blur(4px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          opacity: 0;
+          visibility: hidden;
+          transition: opacity 0.3s ease, visibility 0.3s ease;
+          z-index: 9999;
+        }
+
+        .success-overlay.active {
+          opacity: 1;
+          visibility: visible;
+        }
+
+        .success-card {
+          background: #ffffff;
+          padding: 32px 28px;
+          border-radius: 16px;
+          text-align: center;
+          max-width: 360px;
+          width: 90%;
+          box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+          transform: scale(0.85);
+          transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .success-overlay.active .success-card {
+          transform: scale(1);
+        }
+
+        .success-card h3 {
+          margin: 16px 0 8px;
+          font-size: 20px;
+          color: #111827;
+        }
+
+        .success-card p {
+          margin: 0;
+          font-size: 14px;
+          color: #6b7280;
+        }
+
+        .checkmark-wrapper {
+          width: 72px;
+          height: 72px;
+          margin: 0 auto;
+        }
+
+        .checkmark {
+          width: 72px;
+          height: 72px;
+          border-radius: 50%;
+          display: block;
+          stroke-width: 3.5;
+          stroke: #22c55e;
+          stroke-miterlimit: 10;
+        }
+
+        .checkmark-circle {
+          stroke-dasharray: 166;
+          stroke-dashoffset: 166;
+          stroke: #22c55e;
+        }
+
+        .checkmark-check {
+          stroke-dasharray: 48;
+          stroke-dashoffset: 48;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+          stroke: #22c55e;
+        }
+
+        .success-overlay.active .checkmark-circle {
+          animation: strokeCircle 0.55s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+        }
+
+        .success-overlay.active .checkmark-check {
+          animation: strokeCheck 0.35s cubic-bezier(0.65, 0, 0.45, 1) 0.45s forwards;
+        }
+
+        .success-overlay.active .checkmark {
+          animation: pulseScale 0.35s ease-in-out 0.75s both;
+        }
+
+        @keyframes strokeCircle {
+          100% {
+            stroke-dashoffset: 0;
+          }
+        }
+
+        @keyframes strokeCheck {
+          100% {
+            stroke-dashoffset: 0;
+          }
+        }
+
+        @keyframes pulseScale {
+          0%,
+          100% {
+            transform: scale(1);
+          }
+          50% {
+            transform: scale(1.08);
+          }
+        }
+      `}</style>
+
       <div className="grid gap-5 md:grid-cols-2">
         {certifications.map((cert) => {
           const isSelected = cert.id === selectedCertification.id;
@@ -208,15 +371,26 @@ function CourseSelectionFlow({
                   <span className="text-sm font-semibold text-[var(--color-text-secondary)]">
                     {cert.plans?.[0]?.price ?? "-"}
                   </span>
-                  <Link
-                    href={`/courses/more/${course.slug}/${cert.id}`}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                    }}
-                    className="inline-flex rounded-full bg-[var(--color-primary)] px-3 py-2 text-sm font-bold text-white transition hover:opacity-90"
-                  >
-                    {isArabic ? "اعرف أكثر" : "Learn more"}
-                  </Link>
+                  <div className="flex items-center gap-2">
+                    <a
+                      href={`/brochures/${course.slug}-${cert.id}.pdf`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center rounded-full bg-[var(--color-primary)]/10 p-2 text-[var(--color-primary)] transition hover:bg-[var(--color-primary)]/20"
+                      title={isArabic ? "معاينة البروشور" : "Preview Brochure"}
+                    >
+                      <Download className="h-5 w-5" />
+                    </a>
+                    <Link
+                      href={`/courses/more/${course.slug}/${cert.id}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                      }}
+                      className="inline-flex rounded-full bg-[var(--color-primary)] px-3 py-2 text-sm font-bold text-white transition hover:opacity-90"
+                    >
+                      {isArabic ? "اعرف أكثر" : "Learn more"}
+                    </Link>
+                  </div>
                 </div>
 
                 <button
@@ -255,9 +429,6 @@ function CourseSelectionFlow({
               </div>
 
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-text-secondary)]">
-                  {isArabic ? "شركتنا" : "Our Company"}
-                </p>
                 <h3 className="text-xl font-black text-[var(--color-text-primary)]">
                   {isArabic
                     ? selectedCertification.awardingBodyAr
@@ -271,32 +442,12 @@ function CourseSelectionFlow({
                 {isArabic ? "السعر" : "Price"}
               </p>
               <p className="mt-1 text-xl font-black text-[var(--color-primary)]">
-                {selectedPlan?.price ?? standardPlans[0]?.price ?? "-"}
+                {selectedPlan?.price ?? "-"}
               </p>
             </div>
           </div>
 
           <div className="mt-6">
-            <div className="mb-4 flex flex-wrap gap-2">
-              {standardPlans.map((plan) => {
-                const isSelectedPlan = plan.id === selectedPlan?.id;
-                return (
-                  <button
-                    key={plan.id}
-                    type="button"
-                    onClick={() => setSelectedPlanId(plan.id)}
-                    className={`rounded-full border px-4 py-2 text-sm font-bold transition ${
-                      isSelectedPlan
-                        ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
-                        : "border-[var(--color-primary)]/20 bg-[var(--color-background)] text-[var(--color-text-primary)] hover:border-[var(--color-primary)]/50"
-                    }`}
-                  >
-                    {isArabic ? plan.labelAr : plan.label}
-                  </button>
-                );
-              })}
-            </div>
-
             <div className="grid gap-4 md:grid-cols-[1.1fr_0.9fr]">
               <div className="rounded-2xl border border-[var(--color-primary)]/10 bg-[var(--color-surface)] p-5">
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--color-text-secondary)]">
@@ -312,25 +463,6 @@ function CourseSelectionFlow({
                     ? selectedCertification.descriptionAr
                     : selectedCertification.description}
                 </p>
-
-                <div className="mt-5 border-t border-[var(--color-primary)]/10 pt-4">
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="text-[var(--color-text-secondary)]">
-                      {isArabic ? "الفئة" : "Audience"}
-                    </span>
-                    <strong className="text-[var(--color-text-primary)]">
-                      {getAudienceLabel(selectedPlan.audience, locale)}
-                    </strong>
-                  </div>
-                  <div className="mt-2 flex items-center justify-between gap-3 text-sm">
-                    <span className="text-[var(--color-text-secondary)]">
-                      {isArabic ? "نوع التسجيل" : "Enrollment"}
-                    </span>
-                    <strong className="text-[var(--color-text-primary)]">
-                      {getEnrollmentLabel(selectedPlan.enrollment, locale)}
-                    </strong>
-                  </div>
-                </div>
               </div>
 
               <div className="rounded-2xl border border-[var(--color-primary)]/10 bg-[var(--color-primary)]/5 p-5">
@@ -339,19 +471,19 @@ function CourseSelectionFlow({
                 </p>
                 <div className="mt-4 rounded-2xl bg-[var(--color-background)] p-4 shadow-sm">
                   <p className="text-base font-black text-[var(--color-text-primary)]">
-                    {isArabic ? selectedPlan.pathAr : selectedPlan.path}
+                    {isArabic ? selectedPlan?.pathAr : selectedPlan?.path}
                   </p>
                   <p className="mt-3 text-xs text-[var(--color-text-secondary)]">
                     {isArabic
-                      ? selectedPlan.priceNoteAr
-                      : selectedPlan.priceNote}
+                      ? selectedPlan?.priceNoteAr
+                      : selectedPlan?.priceNote}
                   </p>
                 </div>
 
                 <ul className="mt-4 space-y-2 text-sm text-[var(--color-text-secondary)]">
                   {(isArabic
-                    ? selectedPlan.featuresAr
-                    : selectedPlan.features
+                    ? selectedPlan?.featuresAr ?? []
+                    : selectedPlan?.features ?? []
                   ).map((feature) => (
                     <li key={feature} className="flex items-center gap-2">
                       <span className="inline-block h-2 w-2 rounded-full bg-[var(--color-primary)]" />
@@ -386,10 +518,12 @@ function CourseSelectionFlow({
           <h2 className="mb-5 text-2xl font-bold text-[var(--color-text-primary)]">
             {isArabic ? "تسجيل الآن" : "Register now"}
           </h2>
+
           <form
-            action="https://formsubmit.co/nassar.advisory.group@gmail.com"
-            method="POST"
+            id="enrollmentForm"
+            onSubmit={handleFormSubmit}
             className="space-y-4"
+            noValidate
           >
             <input type="hidden" name="course" value={course.titleAr} />
             <input
@@ -407,7 +541,71 @@ function CourseSelectionFlow({
               name="_subject"
               value={`تسجيل جديد - ${course.titleAr} - ${selectedCertification?.title ?? ""}`}
             />
+            <input type="hidden" name="_template" value="table" />
             <input type="hidden" name="_captcha" value="false" />
+            <input
+              type="text"
+              name="_honey"
+              style={{ display: "none" }}
+              tabIndex={-1}
+              autoComplete="off"
+            />
+
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[var(--color-text-secondary)]">
+                {isArabic ? "نوع المتقدم" : "Applicant type"}
+              </label>
+              <select
+                name="applicantType"
+                value={applicantType}
+                onChange={(e) => handleApplicantTypeChange(e.target.value)}
+                required
+                className="w-full rounded-xl border border-[var(--color-primary)]/20 bg-[var(--color-background)] px-3 py-2 text-[var(--color-text-primary)] outline-none transition focus:border-[var(--color-primary)]"
+              >
+                <option value="">
+                  {isArabic ? "اختر (فرد أو شركة)" : "Select (Individual or Company)"}
+                </option>
+                <option value="فرد">{isArabic ? "فرد" : "Individual"}</option>
+                <option value="شركة">{isArabic ? "شركة" : "Company"}</option>
+              </select>
+            </div>
+
+            {isCompany && (
+              <div className="grid gap-4 rounded-2xl border border-[var(--color-primary)]/20 bg-[var(--color-background)]/70 p-4 md:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-[var(--color-text-secondary)]">
+                    {isArabic ? "اسم الشركة" : "Company name"}
+                  </label>
+                  <input
+                    name="companyName"
+                    type="text"
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
+                    required={isCompany}
+                    className="w-full rounded-xl border border-[var(--color-primary)]/20 bg-[var(--color-background)] px-3 py-2 text-[var(--color-text-primary)] outline-none transition focus:border-[var(--color-primary)]"
+                    placeholder={
+                      isArabic ? "اكتب اسم الشركة" : "Enter company name"
+                    }
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-[var(--color-text-secondary)]">
+                    {isArabic ? "عدد المتدربين" : "Number of trainees"}
+                  </label>
+                  <input
+                    name="traineesCount"
+                    type="number"
+                    min={1}
+                    value={traineesCount}
+                    onChange={(e) => setTraineesCount(e.target.value)}
+                    required={isCompany}
+                    className="w-full rounded-xl border border-[var(--color-primary)]/20 bg-[var(--color-background)] px-3 py-2 text-[var(--color-text-primary)] outline-none transition focus:border-[var(--color-primary)]"
+                    placeholder={isArabic ? "مثال: 10" : "e.g. 10"}
+                  />
+                </div>
+              </div>
+            )}
 
             <div>
               <label className="mb-1 block text-sm font-medium text-[var(--color-text-secondary)]">
@@ -530,9 +728,6 @@ function CourseSelectionFlow({
                 <option value="">
                   {isArabic ? "اختر المسار" : "Select path"}
                 </option>
-                <option value="الدبلوم المهني">
-                  {isArabic ? "الدبلوم المهني" : "Professional diploma"}
-                </option>
                 <option value="الماجستير المهني">
                   {isArabic ? "الماجستير المهني" : "Professional master"}
                 </option>
@@ -549,13 +744,67 @@ function CourseSelectionFlow({
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-[var(--color-primary)] px-4 py-3 font-bold text-white shadow-lg shadow-[var(--color-primary)]/30 transition hover:opacity-90"
+              disabled={isSubmitting}
+              className="w-full rounded-xl bg-[var(--color-primary)] px-4 py-3 font-bold text-white shadow-lg shadow-[var(--color-primary)]/30 transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isArabic ? "إرسال التسجيل" : "Submit registration"}
+              {isSubmitting
+                ? isArabic
+                  ? "جاري الإرسال..."
+                  : "Submitting..."
+                : isArabic
+                ? "إرسال التسجيل"
+                : "Submit registration"}
             </button>
+
+            {errorMsg && (
+              <div
+                style={{
+                  color: "#991b1b",
+                  background: "#fee2e2",
+                  padding: "10px 14px",
+                  borderRadius: "8px",
+                  marginTop: "10px",
+                  fontSize: "14px",
+                }}
+                role="alert"
+              >
+                {errorMsg}
+              </div>
+            )}
           </form>
         </div>
       )}
+
+      <div
+        id="successModal"
+        className={`success-overlay ${showSuccess ? "active" : ""}`}
+        aria-live="polite"
+      >
+        <div className="success-card" dir={isArabic ? "rtl" : "ltr"}>
+          <div className="checkmark-wrapper">
+            <svg className="checkmark" viewBox="0 0 52 52">
+              <circle
+                className="checkmark-circle"
+                cx="26"
+                cy="26"
+                r="24"
+                fill="none"
+              />
+              <path
+                className="checkmark-check"
+                fill="none"
+                d="M14.1 27.2l7.1 7.2 16.7-16.8"
+              />
+            </svg>
+          </div>
+          <h3>{isArabic ? "تم الإرسال بنجاح!" : "Sent Successfully!"}</h3>
+          <p>
+            {isArabic
+              ? "شكرًا لتواصلك معنا، جاري تحويلك للصفحة الرئيسية..."
+              : "Thank you for reaching out, redirecting you to the home page..."}
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

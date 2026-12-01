@@ -19,9 +19,9 @@ type ThemeMode = "light" | "dark";
 
 const Home: FC = () => {
   const [locale, setLocale] = useState<Locale>(() => {
-    if (typeof window === "undefined") return "en";
+    if (typeof window === "undefined") return "ar";
     const savedLocale = localStorage.getItem("locale");
-    return savedLocale === "ar" || savedLocale === "en" ? savedLocale : "en";
+    return savedLocale === "ar" || savedLocale === "en" ? savedLocale : "ar";
   });
   const [theme, setTheme] = useState<ThemeMode>(() => {
     if (typeof window === "undefined") return "light";
@@ -36,6 +36,11 @@ const Home: FC = () => {
     document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
     document.body.dir = locale === "ar" ? "rtl" : "ltr";
     document.documentElement.setAttribute("data-theme", theme);
+    if (theme === "dark") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
     document.body.style.colorScheme = theme;
     window.localStorage.setItem("locale", locale);
     window.localStorage.setItem("theme", theme);

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { notFound } from "next/navigation";
 import { coursesData } from "@/content/coursesData";
 import { headerLogoDarkUrl, headerLogoUrl } from "@/content/siteConfig";
+import { Download } from "lucide-react";
 
 type Locale = "en" | "ar";
 type ThemeMode = "light" | "dark";
@@ -69,35 +70,7 @@ function CourseMoreDetailsClient({
   const currentLogo = theme === "dark" ? headerLogoDarkUrl : headerLogoUrl;
 
   const getStandardPlans = (plans: CoursePlan[]) => {
-    const basePlan = plans[0];
-    if (!basePlan) return [];
-
-    const planTypes = [
-      { audience: "individual" as const, enrollment: "registered" as const },
-      { audience: "individual" as const, enrollment: "live" as const },
-      { audience: "company" as const, enrollment: "registered" as const },
-      { audience: "company" as const, enrollment: "live" as const },
-    ];
-
-    return planTypes.map(({ audience, enrollment }) => {
-      const existingPlan = plans.find(
-        (plan) => plan.audience === audience && plan.enrollment === enrollment,
-      );
-
-      if (existingPlan) return existingPlan;
-
-      const isIndividual = audience === "individual";
-      const isRegistered = enrollment === "registered";
-
-      return {
-        ...basePlan,
-        id: `${basePlan.id}-${audience}-${enrollment}`,
-        audience,
-        enrollment,
-        label: `${isIndividual ? "Individual" : "Company"} / ${isRegistered ? "Registered" : "Live"}`,
-        labelAr: `${isIndividual ? "فرد" : "شركة"} / ${isRegistered ? "مسجل" : "لايف"}`,
-      };
-    });
+    return plans;
   };
 
   const standardPlans = getStandardPlans(certification.plans);
@@ -163,9 +136,20 @@ function CourseMoreDetailsClient({
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-text-secondary)]">
                 {isArabic ? "يبدأ من" : "Starting from"}
               </p>
-              <p className="mt-2 text-2xl font-black text-[var(--color-primary)]">
-                {standardPlans[0]?.price ?? "-"}
-              </p>
+              <div className="mt-2 flex items-center justify-between">
+                <p className="text-2xl font-black text-[var(--color-primary)]">
+                  {standardPlans[0]?.price ?? "-"}
+                </p>
+                <a
+                  href={`/brochures/${course.slug}-${certification.id}.pdf`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center rounded-full bg-[var(--color-primary)]/10 p-2 text-[var(--color-primary)] transition hover:bg-[var(--color-primary)]/20"
+                  title={isArabic ? "معاينة البروشور" : "Preview Brochure"}
+                >
+                  <Download className="h-5 w-5" />
+                </a>
+              </div>
             </div>
           </div>
 

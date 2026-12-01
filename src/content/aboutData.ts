@@ -13,7 +13,7 @@ export const aboutData: AboutData = {
     "Transparent and affordable fee structure",
   ],
 
-  imageUrl: "/about/about.png",
+  imageUrl: "/about/about30.png",
   imageAltText: "Institution overview",
 	
 	 

@@ -104,7 +104,7 @@ const Header: FC<Props> = ({ locale, setLocale, theme, setTheme }) => {
             <div className="flex items-center justify-center h-[46px] w-[146px] sm:h-[52px] sm:w-[170px] overflow-hidden">
               <Image
                 src={theme === "dark" ? headerLogoDarkUrl : headerLogoUrl}
-                alt={`${businessName} Logo`}
+                alt="Nassar Advisory Group Logo"
                 width={170}
                 height={52}
                 priority
@@ -170,7 +170,7 @@ const Header: FC<Props> = ({ locale, setLocale, theme, setTheme }) => {
             </button>
 
             <a
-              href="tel:01061286191"
+              href="tel:+201061286191"
               className="inline-flex items-center justify-center gap-2 px-3 py-3 lg:px-4 lg:py-2 rounded-full bg-[var(--color-primary)] text-white font-semibold shadow-lg shadow-[var(--color-primary)]/30 transition-all duration-300 hover:bg-[var(--color-primary)]/90"
             >
               <Phone className="w-5 h-5" />
@@ -229,7 +229,7 @@ const Header: FC<Props> = ({ locale, setLocale, theme, setTheme }) => {
             <div className="flex items-center justify-center h-[38px] w-[110px] overflow-hidden">
               <Image
                 src={theme === "dark" ? headerLogoDarkUrl : headerLogoUrl}
-                alt={`${businessName} Logo`}
+                alt="Nassar Advisory Group Logo"
                 width={110}
                 height={38}
                 className="h-full w-full object-contain"

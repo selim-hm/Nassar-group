@@ -1,6 +1,6 @@
 import type { SiteConfig } from "@/types/siteConfig";
 
-export const businessName: SiteConfig["businessName"] = "SuccessTrack Coaching";
+export const businessName: SiteConfig["businessName"] = "Nassar Advisory Group";
 
 export const headerLogoUrl: SiteConfig["logoUrl"] = "/logo/header-logo2.png";
 export const headerLogoDarkUrl: SiteConfig["logoUrl"] = "/logo/IMG11.png";

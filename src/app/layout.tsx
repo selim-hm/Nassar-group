@@ -3,9 +3,16 @@ import "./globals.css";
 import ThemeLocaleBootstrap from "@/components/ThemeLocaleBootstrap";
 
 export const metadata: Metadata = {
-  title: "Nassar group | نـصــار جــروب",
+  title: "Nassar Advisory Group | نـصــار جــروب",
   description:
-    "SuccessTrack Coaching helps students achieve their goals with expert guidance, personalized coaching, and proven strategies for academic and professional success.",
+    "Executive preparation for international professional certifications — SHRM, PMI, ASIS, ATD. Live online training with certified instructors, simulated question banks, and full application support through exam day.",
+  openGraph: {
+    title: "Nassar Advisory Group | نـصــار جــروب",
+    description:
+      "Executive preparation for international professional certifications — SHRM, PMI, ASIS, ATD. Live online training with certified instructors, simulated question banks, and full application support through exam day.",
+    type: "website",
+    locale: "ar_SA",
+  },
 };
 
 export default function RootLayout({
@@ -14,7 +21,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="ar" dir="rtl">
       <body className="antialiased bg-[var(--color-background)] text-[var(--color-text-primary)]">
         <ThemeLocaleBootstrap />
         {children}
