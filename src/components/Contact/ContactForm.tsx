@@ -7,8 +7,7 @@ type Props = {
   locale: Locale;
 };
 
-const FORMSUBMIT_ENDPOINT =
-  "https://formsubmit.co/ajax/nassar.advisory.group@gmail.com";
+const FORMSUBMIT_ENDPOINT = "/api/formsubmit";
 
 export const ContactForm: React.FC<Props> = ({ locale }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
