@@ -7,6 +7,8 @@ type Props = {
   locale: Locale;
 };
 
+const WEB3FORMS_ACCESS_KEY = "88688785-0c8a-499d-9744-4962d103a836";
+
 export const ContactForm: React.FC<Props> = ({ locale }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -34,17 +36,40 @@ export const ContactForm: React.FC<Props> = ({ locale }) => {
       return;
     }
 
+    formData.delete("web_form_name");
+    formData.delete("web_form_page");
+
+    const payload: Record<string, string> = {
+      access_key: WEB3FORMS_ACCESS_KEY,
+      subject:
+        String(formData.get("subject") || "") ||
+        "رسالة جديدة من موقع Nassar Advisory Group",
+      from_name: name,
+      name,
+      email,
+      message,
+    };
+
     setIsSubmitting(true);
 
     try {
-      const res = await fetch("/api/formsubmit", {
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        body: formData,
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(payload),
       });
 
-      const data = await res.json();
+      let data: { success?: boolean; message?: string } | null = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
 
-      if (res.ok && data.success === "true") {
+      if (res.ok && data?.success === true) {
         form.reset();
         setShowSuccess(true);
 
@@ -53,9 +78,10 @@ export const ContactForm: React.FC<Props> = ({ locale }) => {
         }, 2500);
       } else {
         setErrorMsg(
-          isAr
-            ? "حصلت مشكلة أثناء الإرسال، تأكد من تفعيل الإيميل أو جرّب مرة أخرى."
-            : "Something went wrong. Please check that the email is activated or try again."
+          data?.message ||
+            (isAr
+              ? "حصلت مشكلة أثناء الإرسال، تأكد من مفتاح الخدمة أو جرّب مرة أخرى."
+              : "Something went wrong. Please check your service key or try again.")
         );
       }
     } catch {
@@ -192,13 +218,12 @@ export const ContactForm: React.FC<Props> = ({ locale }) => {
       >
         <input
           type="hidden"
-          name="_subject"
+          name="subject"
           value="رسالة جديدة من موقع Nassar Advisory Group"
         />
-        <input type="hidden" name="_template" value="table" />
         <input
           type="text"
-          name="_honey"
+          name="botcheck"
           style={{ display: "none" }}
           tabIndex={-1}
           autoComplete="off"

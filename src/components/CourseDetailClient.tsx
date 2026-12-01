@@ -4,10 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { coursesData } from "@/content/coursesData";
 import { headerLogoDarkUrl, headerLogoUrl } from "@/content/siteConfig";
-import { Download, Loader2 } from "lucide-react";
+import { Download } from "lucide-react";
 
 type Locale = "en" | "ar";
 type ThemeMode = "light" | "dark";
+
+const WEB3FORMS_ACCESS_KEY = "88688785-0c8a-499d-9744-4962d103a836";
 
 const arabicCountries = [
   "السعودية",
@@ -154,17 +156,54 @@ function CourseSelectionFlow({
       formData.delete("traineesCount");
     }
 
+    formData.delete("web_form_name");
+    formData.delete("web_form_page");
+
+    const payload: Record<string, string> = {
+      access_key: WEB3FORMS_ACCESS_KEY,
+      subject:
+        String(formData.get("subject") || "") ||
+        `تسجيل جديد - ${course.titleAr} - ${selectedCertification?.title ?? ""}`,
+      from_name: fullNameEn || fullNameAr,
+      email,
+      course: String(formData.get("course") || ""),
+      certificate: String(formData.get("certificate") || ""),
+      plan: String(formData.get("plan") || ""),
+      applicantType,
+      fullNameAr,
+      fullNameEn,
+      phone,
+      gender,
+      country,
+      specialty,
+      path,
+    };
+
+    if (isCompany) {
+      payload.companyName = companyName.trim();
+      payload.traineesCount = traineesCount.trim();
+    }
+
     setIsSubmitting(true);
 
     try {
-      const res = await fetch("/api/formsubmit", {
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        body: formData,
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(payload),
       });
 
-      const data = await res.json();
+      let data: { success?: boolean; message?: string } | null = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
 
-      if (res.ok && data.success === "true") {
+      if (res.ok && data?.success === true) {
         form.reset();
         setApplicantType("");
         setCompanyName("");
@@ -176,9 +215,10 @@ function CourseSelectionFlow({
         }, 2500);
       } else {
         setErrorMsg(
-          isArabic
-            ? "حصلت مشكلة أثناء الإرسال، تأكد من تفعيل الإيميل أو جرّب مرة أخرى."
-            : "Something went wrong. Please check that the email is activated or try again."
+          data?.message ||
+            (isArabic
+              ? "حصلت مشكلة أثناء الإرسال، تأكد من مفتاح الخدمة أو جرّب مرة أخرى."
+              : "Something went wrong. Please check your service key or try again.")
         );
       }
     } catch {
@@ -534,14 +574,12 @@ function CourseSelectionFlow({
             />
             <input
               type="hidden"
-              name="_subject"
+              name="subject"
               value={`تسجيل جديد - ${course.titleAr} - ${selectedCertification?.title ?? ""}`}
             />
-            <input type="hidden" name="_template" value="table" />
-            <input type="hidden" name="_captcha" value="false" />
             <input
               type="text"
-              name="_honey"
+              name="botcheck"
               style={{ display: "none" }}
               tabIndex={-1}
               autoComplete="off"
@@ -559,7 +597,9 @@ function CourseSelectionFlow({
                 className="w-full rounded-xl border border-[var(--color-primary)]/20 bg-[var(--color-background)] px-3 py-2 text-[var(--color-text-primary)] outline-none transition focus:border-[var(--color-primary)]"
               >
                 <option value="">
-                  {isArabic ? "اختر (فرد أو شركة)" : "Select (Individual or Company)"}
+                  {isArabic
+                    ? "اختر (فرد أو شركة)"
+                    : "Select (Individual or Company)"}
                 </option>
                 <option value="فرد">{isArabic ? "فرد" : "Individual"}</option>
                 <option value="شركة">{isArabic ? "شركة" : "Company"}</option>
@@ -810,29 +850,35 @@ export function CourseDetailClient({
 }: {
   course: (typeof coursesData)[number];
 }) {
-  const [locale, setLocale] = useState<Locale>(() => {
-    if (typeof document === "undefined") return "en";
-    const savedLocale = localStorage.getItem("locale");
-    return savedLocale === "ar" || savedLocale === "en" ? savedLocale : "en";
-  });
-  const [theme] = useState<ThemeMode>(() => {
-    if (typeof document === "undefined") return "light";
-    const savedTheme = localStorage.getItem("theme");
-    return savedTheme === "dark" || savedTheme === "light"
-      ? savedTheme
-      : "light";
-  });
-  const currentLogo = theme === "dark" ? headerLogoDarkUrl : headerLogoUrl;
+  const [locale, setLocale] = useState<Locale>("en");
+  const [theme, setTheme] = useState<ThemeMode>("light");
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    const savedLocale = localStorage.getItem("locale");
+    if (savedLocale === "ar" || savedLocale === "en") {
+      setLocale(savedLocale);
+    }
+
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "dark" || savedTheme === "light") {
+      setTheme(savedTheme);
+    }
+
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
     document.documentElement.lang = locale;
     document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
     document.body.dir = locale === "ar" ? "rtl" : "ltr";
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("locale", locale);
     localStorage.setItem("theme", theme);
-  }, [locale, theme]);
+  }, [locale, theme, mounted]);
 
+  const currentLogo = theme === "dark" ? headerLogoDarkUrl : headerLogoUrl;
   const isArabic = locale === "ar";
 
   return (
