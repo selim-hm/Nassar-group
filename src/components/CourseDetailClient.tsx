@@ -1,9 +1,3 @@
-تمام يا محمد، عدّلت `CourseDetailClient.tsx` بالكامل:
-
-* عالجت مشكلة **Hydration (`Error #418`)** بتوحيد القيم الابتدائية (`"en"` و `"light"`) وقراءة `localStorage` داخل `useEffect` بعد ما الكومبوننت يركب في المتصفح.
-* احتفظت بكل تعديلاتك الحالية في الملف (زر معاينة البروشور، حقول فرد/شركة وعدد المتدربين، إرسال AJAX لـ FormSubmit مع إظهار `data?.message` لو حصل خطأ، وأنيميشن الدائرة الخضراء والرجوع للهوم بعد 2.5 ثانية).
-
-```tsx
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -883,8 +877,3 @@ export function CourseDetailClient({
     </main>
   );
 }
-```[cite: 2]
-
-ارفع التحديث ده وجرّب، ولو لسه بيطلعلك رسالة خطأ عند إرسال FormSubmit ابعتلي نص الرسالة اللي بتظهر تحت الفورم.
-
-```
