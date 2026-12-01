@@ -9,7 +9,8 @@ import { Download } from "lucide-react";
 type Locale = "en" | "ar";
 type ThemeMode = "light" | "dark";
 
-const WEB3FORMS_ACCESS_KEY = "88688785-0c8a-499d-9744-4962d103a836";
+const FORMSUBMIT_ENDPOINT =
+  "https://formsubmit.co/ajax/nassar.advisory.group@gmail.com";
 
 const arabicCountries = [
   "السعودية",
@@ -112,16 +113,16 @@ function CourseSelectionFlow({
     setErrorMsg(null);
 
     const form = e.currentTarget;
-    const formData = new FormData(form);
+    const rawData = new FormData(form);
 
-    const fullNameAr = String(formData.get("fullNameAr") || "").trim();
-    const fullNameEn = String(formData.get("fullNameEn") || "").trim();
-    const phone = String(formData.get("phone") || "").trim();
-    const gender = String(formData.get("gender") || "").trim();
-    const email = String(formData.get("email") || "").trim();
-    const country = String(formData.get("country") || "").trim();
-    const specialty = String(formData.get("specialty") || "").trim();
-    const path = String(formData.get("path") || "").trim();
+    const fullNameAr = String(rawData.get("fullNameAr") || "").trim();
+    const fullNameEn = String(rawData.get("fullNameEn") || "").trim();
+    const phone = String(rawData.get("phone") || "").trim();
+    const gender = String(rawData.get("gender") || "").trim();
+    const email = String(rawData.get("email") || "").trim();
+    const country = String(rawData.get("country") || "").trim();
+    const specialty = String(rawData.get("specialty") || "").trim();
+    const path = String(rawData.get("path") || "").trim();
 
     if (
       !applicantType ||
@@ -151,59 +152,54 @@ function CourseSelectionFlow({
       return;
     }
 
-    if (!isCompany) {
-      formData.delete("companyName");
-      formData.delete("traineesCount");
-    }
-
-    formData.delete("web_form_name");
-    formData.delete("web_form_page");
-
-    const payload: Record<string, string> = {
-      access_key: WEB3FORMS_ACCESS_KEY,
-      subject:
-        String(formData.get("subject") || "") ||
-        `تسجيل جديد - ${course.titleAr} - ${selectedCertification?.title ?? ""}`,
-      from_name: fullNameEn || fullNameAr,
-      email,
-      course: String(formData.get("course") || ""),
-      certificate: String(formData.get("certificate") || ""),
-      plan: String(formData.get("plan") || ""),
-      applicantType,
-      fullNameAr,
-      fullNameEn,
-      phone,
-      gender,
-      country,
-      specialty,
-      path,
-    };
+    const payload = new FormData();
+    payload.append("course", String(rawData.get("course") || ""));
+    payload.append("certificate", String(rawData.get("certificate") || ""));
+    payload.append("plan", String(rawData.get("plan") || ""));
+    payload.append("applicantType", applicantType);
 
     if (isCompany) {
-      payload.companyName = companyName.trim();
-      payload.traineesCount = traineesCount.trim();
+      payload.append("companyName", companyName.trim());
+      payload.append("traineesCount", traineesCount.trim());
     }
+
+    payload.append("fullNameAr", fullNameAr);
+    payload.append("fullNameEn", fullNameEn);
+    payload.append("phone", phone);
+    payload.append("gender", gender);
+    payload.append("email", email);
+    payload.append("country", country);
+    payload.append("specialty", specialty);
+    payload.append("path", path);
+    payload.append("_replyto", email);
+    payload.append(
+      "_subject",
+      String(rawData.get("_subject") || "") ||
+        `تسجيل جديد - ${course.titleAr} - ${selectedCertification?.title ?? ""}`
+    );
+    payload.append("_captcha", "false");
+    payload.append("_template", "table");
 
     setIsSubmitting(true);
 
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
+      const res = await fetch(FORMSUBMIT_ENDPOINT, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify(payload),
+        referrerPolicy: "origin",
+        body: payload,
       });
 
-      let data: { success?: boolean; message?: string } | null = null;
+      let data: { success?: boolean | string; message?: string } | null = null;
       try {
         data = await res.json();
       } catch {
         data = null;
       }
 
-      if (res.ok && data?.success === true) {
+      if (res.ok && (data?.success === true || data?.success === "true" || !data)) {
         form.reset();
         setApplicantType("");
         setCompanyName("");
@@ -217,8 +213,8 @@ function CourseSelectionFlow({
         setErrorMsg(
           data?.message ||
             (isArabic
-              ? "حصلت مشكلة أثناء الإرسال، تأكد من مفتاح الخدمة أو جرّب مرة أخرى."
-              : "Something went wrong. Please check your service key or try again.")
+              ? "حصلت مشكلة أثناء الإرسال، تأكد من تفعيل الإيميل أو جرّب مرة أخرى."
+              : "Something went wrong. Please check email activation or try again.")
         );
       }
     } catch {
@@ -574,12 +570,12 @@ function CourseSelectionFlow({
             />
             <input
               type="hidden"
-              name="subject"
+              name="_subject"
               value={`تسجيل جديد - ${course.titleAr} - ${selectedCertification?.title ?? ""}`}
             />
             <input
               type="text"
-              name="botcheck"
+              name="_honey"
               style={{ display: "none" }}
               tabIndex={-1}
               autoComplete="off"

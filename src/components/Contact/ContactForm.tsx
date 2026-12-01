@@ -7,7 +7,8 @@ type Props = {
   locale: Locale;
 };
 
-const WEB3FORMS_ACCESS_KEY = "88688785-0c8a-499d-9744-4962d103a836";
+const FORMSUBMIT_ENDPOINT =
+  "https://formsubmit.co/ajax/nassar.advisory.group@gmail.com";
 
 export const ContactForm: React.FC<Props> = ({ locale }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -21,11 +22,11 @@ export const ContactForm: React.FC<Props> = ({ locale }) => {
     setErrorMsg(null);
 
     const form = e.currentTarget;
-    const formData = new FormData(form);
+    const rawData = new FormData(form);
 
-    const name = String(formData.get("name") || "").trim();
-    const email = String(formData.get("email") || "").trim();
-    const message = String(formData.get("message") || "").trim();
+    const name = String(rawData.get("name") || "").trim();
+    const email = String(rawData.get("email") || "").trim();
+    const message = String(rawData.get("message") || "").trim();
 
     if (!name || !email || !message) {
       setErrorMsg(
@@ -36,40 +37,39 @@ export const ContactForm: React.FC<Props> = ({ locale }) => {
       return;
     }
 
-    formData.delete("web_form_name");
-    formData.delete("web_form_page");
-
-    const payload: Record<string, string> = {
-      access_key: WEB3FORMS_ACCESS_KEY,
-      subject:
-        String(formData.get("subject") || "") ||
-        "رسالة جديدة من موقع Nassar Advisory Group",
-      from_name: name,
-      name,
-      email,
-      message,
-    };
+    const payload = new FormData();
+    payload.append("name", name);
+    payload.append("email", email);
+    payload.append("message", message);
+    payload.append("_replyto", email);
+    payload.append(
+      "_subject",
+      String(rawData.get("_subject") || "") ||
+        "رسالة جديدة من موقع Nassar Advisory Group"
+    );
+    payload.append("_captcha", "false");
+    payload.append("_template", "table");
 
     setIsSubmitting(true);
 
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
+      const res = await fetch(FORMSUBMIT_ENDPOINT, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify(payload),
+        referrerPolicy: "origin",
+        body: payload,
       });
 
-      let data: { success?: boolean; message?: string } | null = null;
+      let data: { success?: boolean | string; message?: string } | null = null;
       try {
         data = await res.json();
       } catch {
         data = null;
       }
 
-      if (res.ok && data?.success === true) {
+      if (res.ok && (data?.success === true || data?.success === "true" || !data)) {
         form.reset();
         setShowSuccess(true);
 
@@ -80,8 +80,8 @@ export const ContactForm: React.FC<Props> = ({ locale }) => {
         setErrorMsg(
           data?.message ||
             (isAr
-              ? "حصلت مشكلة أثناء الإرسال، تأكد من مفتاح الخدمة أو جرّب مرة أخرى."
-              : "Something went wrong. Please check your service key or try again.")
+              ? "حصلت مشكلة أثناء الإرسال، تأكد من تفعيل الإيميل أو جرّب مرة أخرى."
+              : "Something went wrong. Please check email activation or try again.")
         );
       }
     } catch {
@@ -218,12 +218,12 @@ export const ContactForm: React.FC<Props> = ({ locale }) => {
       >
         <input
           type="hidden"
-          name="subject"
+          name="_subject"
           value="رسالة جديدة من موقع Nassar Advisory Group"
         />
         <input
           type="text"
-          name="botcheck"
+          name="_honey"
           style={{ display: "none" }}
           tabIndex={-1}
           autoComplete="off"
