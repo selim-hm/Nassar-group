@@ -1,10 +1,16 @@
+تمام يا محمد، عدّلت `CourseDetailClient.tsx` بالكامل:
+
+* عالجت مشكلة **Hydration (`Error #418`)** بتوحيد القيم الابتدائية (`"en"` و `"light"`) وقراءة `localStorage` داخل `useEffect` بعد ما الكومبوننت يركب في المتصفح.
+* احتفظت بكل تعديلاتك الحالية في الملف (زر معاينة البروشور، حقول فرد/شركة وعدد المتدربين، إرسال AJAX لـ FormSubmit مع إظهار `data?.message` لو حصل خطأ، وأنيميشن الدائرة الخضراء والرجوع للهوم بعد 2.5 ثانية).
+
+```tsx
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { coursesData } from "@/content/coursesData";
 import { headerLogoDarkUrl, headerLogoUrl } from "@/content/siteConfig";
-import { Download, Loader2 } from "lucide-react";
+import { Download } from "lucide-react";
 
 type Locale = "en" | "ar";
 type ThemeMode = "light" | "dark";
@@ -168,7 +174,7 @@ function CourseSelectionFlow({
 
       const data = await res.json();
 
-      if (res.ok && data.success === "true") {
+      if (res.ok && (data.success === "true" || data.success === true)) {
         form.reset();
         setApplicantType("");
         setCompanyName("");
@@ -180,9 +186,10 @@ function CourseSelectionFlow({
         }, 2500);
       } else {
         setErrorMsg(
-          isArabic
-            ? "حصلت مشكلة أثناء الإرسال، تأكد من تفعيل الإيميل أو جرّب مرة أخرى."
-            : "Something went wrong. Please check that the email is activated or try again."
+          data?.message ||
+            (isArabic
+              ? "حصلت مشكلة أثناء الإرسال، تأكد من تفعيل الإيميل أو جرّب مرة أخرى."
+              : "Something went wrong. Please check that the email is activated or try again.")
         );
       }
     } catch {
@@ -563,7 +570,9 @@ function CourseSelectionFlow({
                 className="w-full rounded-xl border border-[var(--color-primary)]/20 bg-[var(--color-background)] px-3 py-2 text-[var(--color-text-primary)] outline-none transition focus:border-[var(--color-primary)]"
               >
                 <option value="">
-                  {isArabic ? "اختر (فرد أو شركة)" : "Select (Individual or Company)"}
+                  {isArabic
+                    ? "اختر (فرد أو شركة)"
+                    : "Select (Individual or Company)"}
                 </option>
                 <option value="فرد">{isArabic ? "فرد" : "Individual"}</option>
                 <option value="شركة">{isArabic ? "شركة" : "Company"}</option>
@@ -814,29 +823,35 @@ export function CourseDetailClient({
 }: {
   course: (typeof coursesData)[number];
 }) {
-  const [locale, setLocale] = useState<Locale>(() => {
-    if (typeof document === "undefined") return "en";
-    const savedLocale = localStorage.getItem("locale");
-    return savedLocale === "ar" || savedLocale === "en" ? savedLocale : "en";
-  });
-  const [theme] = useState<ThemeMode>(() => {
-    if (typeof document === "undefined") return "light";
-    const savedTheme = localStorage.getItem("theme");
-    return savedTheme === "dark" || savedTheme === "light"
-      ? savedTheme
-      : "light";
-  });
-  const currentLogo = theme === "dark" ? headerLogoDarkUrl : headerLogoUrl;
+  const [locale, setLocale] = useState<Locale>("en");
+  const [theme, setTheme] = useState<ThemeMode>("light");
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    const savedLocale = localStorage.getItem("locale");
+    if (savedLocale === "ar" || savedLocale === "en") {
+      setLocale(savedLocale);
+    }
+
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "dark" || savedTheme === "light") {
+      setTheme(savedTheme);
+    }
+
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
     document.documentElement.lang = locale;
     document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
     document.body.dir = locale === "ar" ? "rtl" : "ltr";
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("locale", locale);
     localStorage.setItem("theme", theme);
-  }, [locale, theme]);
+  }, [locale, theme, mounted]);
 
+  const currentLogo = theme === "dark" ? headerLogoDarkUrl : headerLogoUrl;
   const isArabic = locale === "ar";
 
   return (
@@ -868,3 +883,8 @@ export function CourseDetailClient({
     </main>
   );
 }
+```[cite: 2]
+
+ارفع التحديث ده وجرّب، ولو لسه بيطلعلك رسالة خطأ عند إرسال FormSubmit ابعتلي نص الرسالة اللي بتظهر تحت الفورم.
+
+```
