@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { coursesData } from "@/content/coursesData";
 import { headerLogoDarkUrl, headerLogoUrl } from "@/content/siteConfig";
-import { Download } from "lucide-react";
+import { Download, Loader2 } from "lucide-react";
 
 type Locale = "en" | "ar";
 type ThemeMode = "light" | "dark";
@@ -157,18 +157,14 @@ function CourseSelectionFlow({
     setIsSubmitting(true);
 
     try {
-      const res = await fetch(
-        "https://formsubmit.co/ajax/nassar.advisory.group@gmail.com",
-        {
-          method: "POST",
-          headers: { Accept: "application/json" },
-          body: formData,
-        }
-      );
+      const res = await fetch("/api/formsubmit", {
+        method: "POST",
+        body: formData,
+      });
 
       const data = await res.json();
 
-      if (res.ok && (data.success === "true" || data.success === true)) {
+      if (res.ok && data.success === "true") {
         form.reset();
         setApplicantType("");
         setCompanyName("");
@@ -180,10 +176,9 @@ function CourseSelectionFlow({
         }, 2500);
       } else {
         setErrorMsg(
-          data?.message ||
-            (isArabic
-              ? "حصلت مشكلة أثناء الإرسال، تأكد من تفعيل الإيميل أو جرّب مرة أخرى."
-              : "Something went wrong. Please check that the email is activated or try again.")
+          isArabic
+            ? "حصلت مشكلة أثناء الإرسال، تأكد من تفعيل الإيميل أو جرّب مرة أخرى."
+            : "Something went wrong. Please check that the email is activated or try again."
         );
       }
     } catch {
@@ -564,9 +559,7 @@ function CourseSelectionFlow({
                 className="w-full rounded-xl border border-[var(--color-primary)]/20 bg-[var(--color-background)] px-3 py-2 text-[var(--color-text-primary)] outline-none transition focus:border-[var(--color-primary)]"
               >
                 <option value="">
-                  {isArabic
-                    ? "اختر (فرد أو شركة)"
-                    : "Select (Individual or Company)"}
+                  {isArabic ? "اختر (فرد أو شركة)" : "Select (Individual or Company)"}
                 </option>
                 <option value="فرد">{isArabic ? "فرد" : "Individual"}</option>
                 <option value="شركة">{isArabic ? "شركة" : "Company"}</option>
@@ -817,35 +810,29 @@ export function CourseDetailClient({
 }: {
   course: (typeof coursesData)[number];
 }) {
-  const [locale, setLocale] = useState<Locale>("en");
-  const [theme, setTheme] = useState<ThemeMode>("light");
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
+  const [locale, setLocale] = useState<Locale>(() => {
+    if (typeof document === "undefined") return "en";
     const savedLocale = localStorage.getItem("locale");
-    if (savedLocale === "ar" || savedLocale === "en") {
-      setLocale(savedLocale);
-    }
-
+    return savedLocale === "ar" || savedLocale === "en" ? savedLocale : "en";
+  });
+  const [theme] = useState<ThemeMode>(() => {
+    if (typeof document === "undefined") return "light";
     const savedTheme = localStorage.getItem("theme");
-    if (savedTheme === "dark" || savedTheme === "light") {
-      setTheme(savedTheme);
-    }
-
-    setMounted(true);
-  }, []);
+    return savedTheme === "dark" || savedTheme === "light"
+      ? savedTheme
+      : "light";
+  });
+  const currentLogo = theme === "dark" ? headerLogoDarkUrl : headerLogoUrl;
 
   useEffect(() => {
-    if (!mounted) return;
     document.documentElement.lang = locale;
     document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
     document.body.dir = locale === "ar" ? "rtl" : "ltr";
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("locale", locale);
     localStorage.setItem("theme", theme);
-  }, [locale, theme, mounted]);
+  }, [locale, theme]);
 
-  const currentLogo = theme === "dark" ? headerLogoDarkUrl : headerLogoUrl;
   const isArabic = locale === "ar";
 
   return (

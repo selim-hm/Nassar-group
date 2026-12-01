@@ -37,27 +37,14 @@ export const ContactForm: React.FC<Props> = ({ locale }) => {
     setIsSubmitting(true);
 
     try {
-      const res = await fetch(
-        "https://formsubmit.co/ajax/nassar.advisory.group@gmail.com",
-        {
-          method: "POST",
-          headers: { Accept: "application/json" },
-          body: formData,
-        }
-      );
+      const res = await fetch("/api/formsubmit", {
+        method: "POST",
+        body: formData,
+      });
 
-      let data: { success?: boolean | string; message?: string } | null = null;
-      try {
-        data = await res.json();
-      } catch {
-        data = null;
-      }
+      const data = await res.json();
 
-      if (
-        res.ok &&
-        data &&
-        (data.success === "true" || data.success === true)
-      ) {
+      if (res.ok && data.success === "true") {
         form.reset();
         setShowSuccess(true);
 
@@ -66,10 +53,9 @@ export const ContactForm: React.FC<Props> = ({ locale }) => {
         }, 2500);
       } else {
         setErrorMsg(
-          data?.message ||
-            (isAr
-              ? "حصلت مشكلة أثناء الإرسال، تأكد من تفعيل الإيميل أو جرّب مرة أخرى."
-              : "Something went wrong. Please check that the email is activated or try again.")
+          isAr
+            ? "حصلت مشكلة أثناء الإرسال، تأكد من تفعيل الإيميل أو جرّب مرة أخرى."
+            : "Something went wrong. Please check that the email is activated or try again."
         );
       }
     } catch {
