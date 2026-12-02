@@ -34,7 +34,6 @@ const arabicCountries = [
 
 const specialties = [
   "إدارة الموارد البشرية",
-  "تنمية الموارد البشرية",
   "إدارة المشاريع",
   "الأمن الصناعي",
   "المحاسبة والمراجعة",
@@ -783,6 +782,9 @@ function CourseSelectionFlow({
                   {isArabic
                     ? "تأهيل لشهادات احترافية"
                     : "Certification preparation"}
+                </option>
+                <option value="دورات">
+                  {isArabic ? "دورات" : "Courses"}
                 </option>
               </select>
             </div>
