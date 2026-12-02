@@ -10,7 +10,7 @@ type Locale = "en" | "ar";
 type ThemeMode = "light" | "dark";
 
 const FORMSUBMIT_ENDPOINT =
-  "https://formsubmit.co/ajax/nassar.advisory.group@gmail.com";
+  "https://formsubmit.co/ajax/groupnassar147@gmail.com";
 
 const arabicCountries = [
   "السعودية",
