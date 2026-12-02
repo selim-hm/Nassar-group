@@ -7,8 +7,7 @@ type Props = {
   locale: Locale;
 };
 
-const FORMSUBMIT_ENDPOINT = "/api/formsubmit";
-const SUBMIT_TIMEOUT_MS = 7000;
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/xjywndgv";
 
 export const ContactForm: React.FC<Props> = ({ locale }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -24,6 +23,11 @@ export const ContactForm: React.FC<Props> = ({ locale }) => {
     const form = e.currentTarget;
     const rawData = new FormData(form);
 
+    const honey = String(rawData.get("_honey") || "").trim();
+    if (honey) {
+      return;
+    }
+
     const name = String(rawData.get("name") || "").trim();
     const email = String(rawData.get("email") || "").trim();
     const message = String(rawData.get("message") || "").trim();
@@ -37,51 +41,37 @@ export const ContactForm: React.FC<Props> = ({ locale }) => {
       return;
     }
 
-    const payload = new FormData();
-    payload.append("name", name);
-    payload.append("email", email);
-    payload.append("message", message);
-    payload.append("_replyto", email);
-    payload.append(
-      "_subject",
-      String(rawData.get("_subject") || "") ||
-        "رسالة جديدة من موقع Nassar Advisory Group"
-    );
-    payload.append("_captcha", "false");
-    payload.append("_template", "table");
+    const subject =
+      String(rawData.get("_subject") || "").trim() ||
+      "رسالة جديدة من موقع Nassar Advisory Group";
 
     setIsSubmitting(true);
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS);
-
     try {
-      const res = await fetch(FORMSUBMIT_ENDPOINT, {
+      const res = await fetch(FORMSPREE_ENDPOINT, {
         method: "POST",
         headers: {
+          "Content-Type": "application/json",
           Accept: "application/json",
         },
-        referrerPolicy: "origin",
-        body: payload,
-        signal: controller.signal,
+        body: JSON.stringify({
+          name,
+          email,
+          message,
+          _replyto: email,
+          _subject: subject,
+        }),
       });
 
-      clearTimeout(timeoutId);
-
-      let data: { success?: string | boolean; message?: string } | null = null;
+      let data: { ok?: boolean; error?: string; errors?: Array<{ message?: string }> } | null =
+        null;
       try {
         data = await res.json();
       } catch {
         data = null;
       }
 
-      if (
-        res.ok &&
-        (data?.success === true ||
-          data?.success === "true" ||
-          data?.success === "accepted" ||
-          !data)
-      ) {
+      if (res.ok) {
         form.reset();
         setShowSuccess(true);
 
@@ -89,32 +79,22 @@ export const ContactForm: React.FC<Props> = ({ locale }) => {
           window.location.href = "/";
         }, 2500);
       } else {
+        const apiError =
+          data?.errors?.map((err) => err.message).filter(Boolean).join(" - ") ||
+          data?.error;
         setErrorMsg(
-          data?.message ||
+          apiError ||
             (isAr
-              ? "حصلت مشكلة أثناء الإرسال، تأكد من تفعيل الإيميل أو جرّب مرة أخرى."
-              : "Something went wrong. Please check email activation or try again.")
+              ? "حصلت مشكلة أثناء الإرسال، حاول مرة أخرى."
+              : "Something went wrong while sending. Please try again.")
         );
       }
-    } catch (err) {
-      clearTimeout(timeoutId);
-      if (err instanceof DOMException && err.name === "AbortError") {
-        setErrorMsg(
-          isAr
-            ? "انتهت مهلة الإرسال. يتم معالجة النموذج في الخلفية، ستتلقى تأكيداً بالبريد الإلكتروني."
-            : "Request timed out. Form is being processed in background, you will receive email confirmation."
-        );
-        setShowSuccess(true);
-        setTimeout(() => {
-          window.location.href = "/";
-        }, 2500);
-      } else {
-        setErrorMsg(
-          isAr
-            ? "تعذر الاتصال بالخادم، تأكد من اتصال الإنترنت."
-            : "Could not connect to server. Please check your internet connection."
-        );
-      }
+    } catch {
+      setErrorMsg(
+        isAr
+          ? "تعذر الاتصال بالخادم، تأكد من اتصال الإنترنت."
+          : "Could not connect to server. Please check your internet connection."
+      );
     } finally {
       setIsSubmitting(false);
     }

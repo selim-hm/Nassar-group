@@ -9,8 +9,7 @@ import { Download } from "lucide-react";
 type Locale = "en" | "ar";
 type ThemeMode = "light" | "dark";
 
-const FORMSUBMIT_ENDPOINT = "/api/formsubmit";
-const SUBMIT_TIMEOUT_MS = 7000;
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/xjywndgv";
 
 const arabicCountries = [
   "السعودية",
@@ -115,6 +114,11 @@ function CourseSelectionFlow({
     const form = e.currentTarget;
     const rawData = new FormData(form);
 
+    const honey = String(rawData.get("_honey") || "").trim();
+    if (honey) {
+      return;
+    }
+
     const fullNameAr = String(rawData.get("fullNameAr") || "").trim();
     const fullNameEn = String(rawData.get("fullNameEn") || "").trim();
     const phone = String(rawData.get("phone") || "").trim();
@@ -152,66 +156,53 @@ function CourseSelectionFlow({
       return;
     }
 
-    const payload = new FormData();
-    payload.append("course", String(rawData.get("course") || ""));
-    payload.append("certificate", String(rawData.get("certificate") || ""));
-    payload.append("plan", String(rawData.get("plan") || ""));
-    payload.append("applicantType", applicantType);
+    const subject =
+      String(rawData.get("_subject") || "").trim() ||
+      `تسجيل جديد - ${course.titleAr} - ${selectedCertification?.title ?? ""}`;
+
+    const bodyPayload: Record<string, string> = {
+      course: String(rawData.get("course") || ""),
+      certificate: String(rawData.get("certificate") || ""),
+      plan: String(rawData.get("plan") || ""),
+      applicantType,
+      fullNameAr,
+      fullNameEn,
+      phone,
+      gender,
+      email,
+      country,
+      specialty,
+      path,
+      _replyto: email,
+      _subject: subject,
+    };
 
     if (isCompany) {
-      payload.append("companyName", companyName.trim());
-      payload.append("traineesCount", traineesCount.trim());
+      bodyPayload.companyName = companyName.trim();
+      bodyPayload.traineesCount = traineesCount.trim();
     }
-
-    payload.append("fullNameAr", fullNameAr);
-    payload.append("fullNameEn", fullNameEn);
-    payload.append("phone", phone);
-    payload.append("gender", gender);
-    payload.append("email", email);
-    payload.append("country", country);
-    payload.append("specialty", specialty);
-    payload.append("path", path);
-    payload.append("_replyto", email);
-    payload.append(
-      "_subject",
-      String(rawData.get("_subject") || "") ||
-        `تسجيل جديد - ${course.titleAr} - ${selectedCertification?.title ?? ""}`
-    );
-    payload.append("_captcha", "false");
-    payload.append("_template", "table");
 
     setIsSubmitting(true);
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS);
-
     try {
-      const res = await fetch(FORMSUBMIT_ENDPOINT, {
+      const res = await fetch(FORMSPREE_ENDPOINT, {
         method: "POST",
         headers: {
+          "Content-Type": "application/json",
           Accept: "application/json",
         },
-        referrerPolicy: "origin",
-        body: payload,
-        signal: controller.signal,
+        body: JSON.stringify(bodyPayload),
       });
 
-      clearTimeout(timeoutId);
-
-      let data: { success?: string | boolean; message?: string } | null = null;
+      let data: { ok?: boolean; error?: string; errors?: Array<{ message?: string }> } | null =
+        null;
       try {
         data = await res.json();
       } catch {
         data = null;
       }
 
-      if (
-        res.ok &&
-        (data?.success === true ||
-          data?.success === "true" ||
-          data?.success === "accepted" ||
-          !data)
-      ) {
+      if (res.ok) {
         form.reset();
         setApplicantType("");
         setCompanyName("");
@@ -222,32 +213,22 @@ function CourseSelectionFlow({
           window.location.href = "/";
         }, 2500);
       } else {
+        const apiError =
+          data?.errors?.map((err) => err.message).filter(Boolean).join(" - ") ||
+          data?.error;
         setErrorMsg(
-          data?.message ||
+          apiError ||
             (isArabic
-              ? "حصلت مشكلة أثناء الإرسال، تأكد من تفعيل الإيميل أو جرّب مرة أخرى."
-              : "Something went wrong. Please check email activation or try again.")
+              ? "حصلت مشكلة أثناء الإرسال، حاول مرة أخرى."
+              : "Something went wrong while sending. Please try again.")
         );
       }
-    } catch (err) {
-      clearTimeout(timeoutId);
-      if (err instanceof DOMException && err.name === "AbortError") {
-        setErrorMsg(
-          isArabic
-            ? "انتهت مهلة الإرسال. يتم معالجة النموذج في الخلفية، ستتلقى تأكيداً بالبريد الإلكتروني."
-            : "Request timed out. Form is being processed in background, you will receive email confirmation."
-        );
-        setShowSuccess(true);
-        window.setTimeout(() => {
-          window.location.href = "/";
-        }, 2500);
-      } else {
-        setErrorMsg(
-          isArabic
-            ? "تعذر الاتصال بالخادم، تأكد من اتصال الإنترنت."
-            : "Could not connect to server. Please check your internet connection."
-        );
-      }
+    } catch {
+      setErrorMsg(
+        isArabic
+          ? "تعذر الاتصال بالخادم، تأكد من اتصال الإنترنت."
+          : "Could not connect to server. Please check your internet connection."
+      );
     } finally {
       setIsSubmitting(false);
     }
