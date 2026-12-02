@@ -102,7 +102,7 @@ function CourseSelectionFlow({
 
     window.setTimeout(() => {
       document
-        .getElementById("certificate-detail")
+        .getElementById("enrollmentForm")
         ?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 50);
   };
@@ -542,7 +542,14 @@ function CourseSelectionFlow({
             </div>
             <button
               type="button"
-              onClick={() => setShowForm(true)}
+              onClick={() => {
+                setShowForm(true);
+                window.setTimeout(() => {
+                  document
+                    .getElementById("enrollmentForm")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 50);
+              }}
               className="rounded-xl bg-[var(--color-primary)] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[var(--color-primary)]/25 transition hover:opacity-90"
             >
               {isArabic ? "قدم الأن" : "Apply now"}
