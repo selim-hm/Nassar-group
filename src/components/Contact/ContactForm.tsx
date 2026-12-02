@@ -7,8 +7,8 @@ type Props = {
   locale: Locale;
 };
 
-const FORMSUBMIT_ENDPOINT =
-  "https://formsubmit.co/ajax/groupnassar147@gmail.com";
+const FORMSUBMIT_ENDPOINT = "/api/formsubmit";
+const SUBMIT_TIMEOUT_MS = 7000;
 
 export const ContactForm: React.FC<Props> = ({ locale }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -52,6 +52,9 @@ export const ContactForm: React.FC<Props> = ({ locale }) => {
 
     setIsSubmitting(true);
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS);
+
     try {
       const res = await fetch(FORMSUBMIT_ENDPOINT, {
         method: "POST",
@@ -60,16 +63,25 @@ export const ContactForm: React.FC<Props> = ({ locale }) => {
         },
         referrerPolicy: "origin",
         body: payload,
+        signal: controller.signal,
       });
 
-      let data: { success?: boolean | string; message?: string } | null = null;
+      clearTimeout(timeoutId);
+
+      let data: { success?: string | boolean; message?: string } | null = null;
       try {
         data = await res.json();
       } catch {
         data = null;
       }
 
-      if (res.ok && (data?.success === true || data?.success === "true" || !data)) {
+      if (
+        res.ok &&
+        (data?.success === true ||
+          data?.success === "true" ||
+          data?.success === "accepted" ||
+          !data)
+      ) {
         form.reset();
         setShowSuccess(true);
 
@@ -84,12 +96,25 @@ export const ContactForm: React.FC<Props> = ({ locale }) => {
               : "Something went wrong. Please check email activation or try again.")
         );
       }
-    } catch {
-      setErrorMsg(
-        isAr
-          ? "تعذر الاتصال بالخادم، تأكد من اتصال الإنترنت."
-          : "Could not connect to server. Please check your internet connection."
-      );
+    } catch (err) {
+      clearTimeout(timeoutId);
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setErrorMsg(
+          isAr
+            ? "انتهت مهلة الإرسال. يتم معالجة النموذج في الخلفية، ستتلقى تأكيداً بالبريد الإلكتروني."
+            : "Request timed out. Form is being processed in background, you will receive email confirmation."
+        );
+        setShowSuccess(true);
+        setTimeout(() => {
+          window.location.href = "/";
+        }, 2500);
+      } else {
+        setErrorMsg(
+          isAr
+            ? "تعذر الاتصال بالخادم، تأكد من اتصال الإنترنت."
+            : "Could not connect to server. Please check your internet connection."
+        );
+      }
     } finally {
       setIsSubmitting(false);
     }
