@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import ThemeLocaleBootstrap from "@/components/ThemeLocaleBootstrap";
+import { AIAssistant } from "@/components/AIAssistant";
 
 export const metadata: Metadata = {
   title: "Nassar Advisory Group | نـصــار جــروب",
@@ -25,6 +26,7 @@ export default function RootLayout({
       <body className="antialiased bg-[var(--color-background)] text-[var(--color-text-primary)]">
         <ThemeLocaleBootstrap />
         {children}
+        <AIAssistant />
       </body>
     </html>
   );
