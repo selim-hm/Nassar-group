@@ -26,6 +26,10 @@ const Header: FC<Props> = ({ locale, setLocale, theme, setTheme }) => {
   const [activeSection, setActiveSection] = useState("#home");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [themeAnim, setThemeAnim] = useState(false);
+  const [localeAnim, setLocaleAnim] = useState(false);
+  const prevThemeRef = useRef(theme);
+  const prevLocaleRef = useRef(locale);
 
   const navItems = translations[locale].navItems;
   const isArabic = locale === "ar";
@@ -36,6 +40,22 @@ const Header: FC<Props> = ({ locale, setLocale, theme, setTheme }) => {
     document.documentElement.dir = isArabic ? "rtl" : "ltr";
     document.body.dir = isArabic ? "rtl" : "ltr";
   }, [isArabic, locale]);
+
+  useEffect(() => {
+    if (prevThemeRef.current !== theme) {
+      setThemeAnim(true);
+      prevThemeRef.current = theme;
+      setTimeout(() => setThemeAnim(false), 350);
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    if (prevLocaleRef.current !== locale) {
+      setLocaleAnim(true);
+      prevLocaleRef.current = locale;
+      setTimeout(() => setLocaleAnim(false), 350);
+    }
+  }, [locale]);
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -108,7 +128,9 @@ const Header: FC<Props> = ({ locale, setLocale, theme, setTheme }) => {
                 width={170}
                 height={52}
                 priority
-                className="h-full w-full object-contain dark:drop-shadow-[0_0_14px_rgba(255,255,255,0.35)] dark:brightness-110"
+                className={`h-full w-full object-contain dark:drop-shadow-[0_0_14px_rgba(255,255,255,0.35)] dark:brightness-110 transition-all duration-300 ${
+                  themeAnim ? "animate-logo-flip" : ""
+                } ${localeAnim ? "animate-logo-scale" : ""}`}
               />
             </div>
           </button>
@@ -138,7 +160,9 @@ const Header: FC<Props> = ({ locale, setLocale, theme, setTheme }) => {
             <button
               type="button"
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="inline-flex items-center justify-center h-10 w-10 rounded-full border border-[var(--color-primary)]/20 bg-[var(--color-surface)]/80 text-[var(--color-primary)] shadow-sm transition hover:shadow-md"
+              className={`inline-flex items-center justify-center h-10 w-10 rounded-full border border-[var(--color-primary)]/20 bg-[var(--color-surface)]/80 text-[var(--color-primary)] shadow-sm transition hover:shadow-md ${
+                themeAnim ? "animate-icon-spin" : ""
+              }`}
               aria-label={
                 theme === "dark"
                   ? "Switch to light mode"
@@ -160,7 +184,9 @@ const Header: FC<Props> = ({ locale, setLocale, theme, setTheme }) => {
             <button
               type="button"
               onClick={() => setLocale(isArabic ? "en" : "ar")}
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--color-primary)]/20 bg-[var(--color-surface)]/80 px-3 py-2 text-sm font-semibold text-[var(--color-primary)] shadow-sm transition hover:shadow-md"
+              className={`inline-flex items-center gap-2 rounded-full border border-[var(--color-primary)]/20 bg-[var(--color-surface)]/80 px-3 py-2 text-sm font-semibold text-[var(--color-primary)] shadow-sm transition hover:shadow-md ${
+                localeAnim ? "animate-icon-bounce" : ""
+              }`}
               aria-label={
                 isArabic ? "Switch to English" : "التبديل إلى العربية"
               }
@@ -184,7 +210,9 @@ const Header: FC<Props> = ({ locale, setLocale, theme, setTheme }) => {
             <button
               type="button"
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="inline-flex items-center justify-center h-9 w-9 rounded-full border border-[var(--color-primary)]/20 bg-[var(--color-surface)]/80 text-[var(--color-primary)] shadow-sm"
+              className={`inline-flex items-center justify-center h-9 w-9 rounded-full border border-[var(--color-primary)]/20 bg-[var(--color-surface)]/80 text-[var(--color-primary)] shadow-sm ${
+                themeAnim ? "animate-icon-spin" : ""
+              }`}
               aria-label={
                 theme === "dark"
                   ? "Switch to light mode"
@@ -201,7 +229,9 @@ const Header: FC<Props> = ({ locale, setLocale, theme, setTheme }) => {
             <button
               type="button"
               onClick={() => setLocale(isArabic ? "en" : "ar")}
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--color-primary)]/20 bg-[var(--color-surface)]/80 px-2.5 py-2 text-xs font-semibold text-[var(--color-primary)] shadow-sm"
+              className={`inline-flex items-center gap-2 rounded-full border border-[var(--color-primary)]/20 bg-[var(--color-surface)]/80 px-2.5 py-2 text-xs font-semibold text-[var(--color-primary)] shadow-sm ${
+                localeAnim ? "animate-icon-bounce" : ""
+              }`}
               aria-label={
                 isArabic ? "Switch to English" : "التبديل إلى العربية"
               }

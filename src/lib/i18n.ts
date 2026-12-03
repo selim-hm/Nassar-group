@@ -89,7 +89,7 @@ export const translations = {
       ],
     },
     faculty: {
-      heading: "International Certification Prep Tracks",
+      heading: "Accreditation Bodies and International Partnerships",
       subheading: "Globally recognized accreditation bodies",
       items: [
         { name: "SHRM", role: "Human Resources Certification", experience: "SHRM-CP® / SHRM-SCP®" },
@@ -304,7 +304,7 @@ export const translations = {
       ],
     },
     faculty: {
-      heading: "مسارات التأهيل للشهادات المهنية الدولية",
+      heading: "هيئات الاعتماد والشراكات الدولية",
       subheading: "هيئات اعتماد معترف بها عالمياً",
       items: [
         { name: "SHRM", role: "اعتماد الموارد البشرية", experience: "SHRM-CP® / SHRM-SCP®" },

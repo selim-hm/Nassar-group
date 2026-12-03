@@ -99,6 +99,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 40px;
   background-color: var(--color-background);
+  transition: background-color 0.6s cubic-bezier(0.4, 0, 0.2, 1), color 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 html,
@@ -124,7 +125,26 @@ body {
   font-family: var(--font-primary);
   background: var(--color-background);
   color: var(--color-text-primary);
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: background-color 0.6s cubic-bezier(0.4, 0, 0.2, 1), color 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Theme transition for all themed elements */
+*,
+*::before,
+*::after {
+  transition: background-color 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+    fill 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+    stroke 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Disable theme transition during initial load to prevent flash */
+html:not([data-theme]) *,
+html:not([data-theme]) *::before,
+html:not([data-theme]) *::after {
+  transition: none !important;
 }
 
 body,
@@ -160,6 +180,38 @@ button {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* ================= Header Toggle Animations ================= */
+@keyframes logoFlip {
+  0% { transform: rotateY(0deg) scale(1); opacity: 1; }
+  45% { transform: rotateY(90deg) scale(0.95); opacity: 0.6; }
+  55% { transform: rotateY(-90deg) scale(0.95); opacity: 0.6; }
+  100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+}
+
+@keyframes logoScale {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.88); }
+  100% { transform: scale(1); }
+}
+
+@keyframes iconSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.15); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes iconBounce {
+  0% { transform: scale(1) rotate(0deg); }
+  30% { transform: scale(1.2) rotate(-8deg); }
+  60% { transform: scale(1.1) rotate(6deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.animate-logo-flip { animation: logoFlip 350ms cubic-bezier(0.4, 0, 0.2, 1); }
+.animate-logo-scale { animation: logoScale 300ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.animate-icon-spin { animation: iconSpin 350ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.animate-icon-bounce { animation: iconBounce 350ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 
 /* ================= Custom Scrollbar (theme-aware) ================= */
 /* Firefox */
