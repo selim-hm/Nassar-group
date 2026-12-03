@@ -99,7 +99,7 @@ const Header: FC<Props> = ({ locale, setLocale, theme, setTheme }) => {
           <button
             onClick={() => scrollToSection("#home")}
             aria-label="Go to home"
-            className="flex items-center justify-center shrink-0 rounded-md overflow-hidden"
+            className="flex items-center justify-center shrink-0 rounded-md overflow-hidden dark:bg-white/5 dark:px-2 dark:py-1 dark:ring-1 dark:ring-white/10"
           >
             <div className="flex items-center justify-center h-[46px] w-[146px] sm:h-[52px] sm:w-[170px] overflow-hidden">
               <Image
@@ -108,7 +108,7 @@ const Header: FC<Props> = ({ locale, setLocale, theme, setTheme }) => {
                 width={170}
                 height={52}
                 priority
-                className="h-full w-full object-contain"
+                className="h-full w-full object-contain dark:drop-shadow-[0_0_14px_rgba(255,255,255,0.35)] dark:brightness-110"
               />
             </div>
           </button>
@@ -226,13 +226,13 @@ const Header: FC<Props> = ({ locale, setLocale, theme, setTheme }) => {
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-[60] bg-[var(--color-background)] text-[var(--color-text-primary)]">
           <div className="flex items-center justify-between px-6 py-4">
-            <div className="flex items-center justify-center h-[38px] w-[110px] overflow-hidden">
+            <div className="flex items-center justify-center h-[38px] w-[110px] overflow-hidden dark:bg-white/5 dark:px-2 dark:py-1 dark:rounded-lg dark:ring-1 dark:ring-white/10">
               <Image
                 src={theme === "dark" ? headerLogoDarkUrl : headerLogoUrl}
                 alt="Nassar Advisory Group Logo"
                 width={110}
                 height={38}
-                className="h-full w-full object-contain"
+                className="h-full w-full object-contain dark:drop-shadow-[0_0_12px_rgba(255,255,255,0.35)] dark:brightness-110"
               />
             </div>
 
