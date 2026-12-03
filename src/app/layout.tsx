@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import ThemeLocaleBootstrap from "@/components/ThemeLocaleBootstrap";
 import { AIAssistant } from "@/components/AIAssistant";
+import { ScrollProgressBar } from "@/components/ScrollProgressBar/ScrollProgressBar";
 
 export const metadata: Metadata = {
   title: "Nassar Advisory Group | نـصــار جــروب",
@@ -25,6 +26,7 @@ export default function RootLayout({
     <html lang="ar" dir="rtl">
       <body className="antialiased bg-[var(--color-background)] text-[var(--color-text-primary)]">
         <ThemeLocaleBootstrap />
+        <ScrollProgressBar />
         {children}
         <AIAssistant />
       </body>
