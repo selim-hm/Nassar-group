@@ -1,13 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import { coursesData } from "@/content/coursesData";
 
-const AI_API_KEY = process.env.AI_ASSISTANT_API_KEY;
-const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key=${AI_API_KEY}`;
+const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_MODELS = [
+  "openai/gpt-oss-120b",
+  "qwen/qwen3.8-27b",
+  "openai/gpt-oss-20b",
+  "allam-2-7b",
+];
 
 type Locale = "en" | "ar";
 type NavType = "push" | "scroll";
 type NavAction = { label: string; href: string; type: NavType };
 type HistoryTurn = { role: "user" | "assistant"; content: string };
+
+let currentKeyIndex = 0;
+
+function getGroqApiKeys(): string[] {
+  const raw = process.env.GROQ_API_KEYS || process.env.AI_ASSISTANT_API_KEY || "";
+  return raw
+    .split(",")
+    .map((key) => key.trim())
+    .filter(Boolean);
+}
 
 const BASE_KNOWLEDGE = `You are Nassar Assistant, an AI helper for Nassar Advisory Group (نـصــار جــروب), a professional training and consultancy organization based in Riyadh, Saudi Arabia that prepares executives for international professional certifications (SHRM, PMI, ASIS, ATD) and postgraduate (MBA/DBA) support.
 
@@ -190,8 +205,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!AI_API_KEY) {
-      console.error("AI_ASSISTANT_API_KEY not configured");
+    const apiKeys = getGroqApiKeys();
+    if (apiKeys.length === 0) {
+      console.error("GROQ_API_KEYS not configured");
       return NextResponse.json(
         { error: "AI service not configured" },
         { status: 503 }
@@ -201,46 +217,78 @@ export async function POST(request: NextRequest) {
     const systemPrompt = buildSystemPrompt(locale, pathname);
     const { allowed } = buildRouteCatalog();
 
-    const contents: Array<{ role: string; parts: Array<{ text: string }> }> = [
+    const messages = [
+      { role: "system" as const, content: systemPrompt },
       ...history.map((turn) => ({
-        role: turn.role === "assistant" ? "model" : "user",
-        parts: [{ text: turn.content }],
+        role: turn.role,
+        content: turn.content,
       })),
-      { role: "user", parts: [{ text: message }] },
+      { role: "user" as const, content: message },
     ];
 
-    const response = await fetch(GEMINI_API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents,
-        generationConfig: {
-          temperature: 0.3,
-          maxOutputTokens: 600,
-        },
-      }),
-    });
+    let lastStatus = 502;
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("Gemini API error:", response.status, errorText);
-      return NextResponse.json(
-        { error: "Failed to get AI response" },
-        { status: 502 }
-      );
+    for (const model of GROQ_MODELS) {
+      for (let attempt = 0; attempt < apiKeys.length; attempt++) {
+        const idx = (currentKeyIndex + attempt) % apiKeys.length;
+        const key = apiKeys[idx];
+
+        const response = await fetch(GROQ_API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${key}`,
+          },
+          body: JSON.stringify({
+            model,
+            messages,
+            temperature: 0.3,
+            max_tokens: 600,
+          }),
+        });
+
+        if (response.ok) {
+          currentKeyIndex = idx;
+          const data = await response.json();
+          const rawText =
+            data.choices?.[0]?.message?.content?.trim() || "";
+
+          const { content, actions } = parseModelOutput(rawText, allowed);
+
+          return NextResponse.json({
+            content: content || rawText,
+            actions,
+          });
+        }
+
+        lastStatus = response.status;
+        const errorText = await response.text().catch(() => "");
+        console.error(
+          `Groq API error (model: ${model}, key #${idx + 1}):`,
+          response.status,
+          errorText
+        );
+
+        if (response.status === 404) {
+          break;
+        }
+
+        const shouldRotateKey =
+          response.status === 429 ||
+          response.status === 401 ||
+          response.status === 403 ||
+          response.status >= 500;
+
+        if (!shouldRotateKey) {
+          break;
+        }
+      }
     }
 
-    const data = await response.json();
-    const rawText =
-      data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
-
-    const { content, actions } = parseModelOutput(rawText, allowed);
-
-    return NextResponse.json({
-      content: content || rawText,
-      actions,
-    });
+    return NextResponse.json(
+      { error: "Failed to get AI response" },
+      { status: lastStatus === 429 ? 429 : 502 }
+    );
   } catch (error) {
     console.error("Assistant API error:", error);
     return NextResponse.json(
