@@ -24,7 +24,7 @@ function getGroqApiKeys(): string[] {
     .filter(Boolean);
 }
 
-const BASE_KNOWLEDGE = `You are Nassar Assistant, an AI helper for Nassar Advisory Group (نـصــار جــروب), a professional training and consultancy organization based in Riyadh, Saudi Arabia that prepares executives for international professional certifications (SHRM, PMI, ASIS, ATD) and postgraduate (MBA/DBA) support.
+const BASE_KNOWLEDGE = `You are Nassar Assistant, an AI helper for Nassar Advisory Group (نصار جروب), a professional training and consultancy organization based in Riyadh, Saudi Arabia that prepares executives for international professional certifications (SHRM, PMI, ASIS, ATD) and postgraduate (MBA/DBA) support.
 
 Training methodology: concept-based learning, regular assessments, doubt-clearing sessions, personalized attention, exam-oriented practice, and continuous instructor support until exam day.
 Features: live online evening sessions, certified international instructors, 2000+ question bank, updated digital study materials, full application & exam support, lifetime recordings, quality guarantee (free retake if not passed).
@@ -118,11 +118,16 @@ function buildSystemPrompt(locale: Locale, pathname: string): string {
     ? "أجب باللغة العربية فقط، بأسلوب ودود ومهني ومختصر."
     : "Answer in English only, in a friendly, professional and concise tone.";
 
+  const strictRules = isArabic
+    ? 'التزم بالاسم الرسمي "نصار جروب" فقط (ولا تكتب "نصر" أبداً)، واكتب النص بالكامل باللغة العربية الواضحة دون خلط كلمات إنجليزية غير المصطلحات الدولية مثل SHRM و PMP و ASIS و ATD و MBA و DBA.'
+    : 'Use the exact official name "Nassar Advisory Group" and write the entire response strictly in English.';
+
   const { text: routeCatalog } = buildRouteCatalog();
 
   return `${BASE_KNOWLEDGE}
 
 ${languageInstruction}
+${strictRules}
 
 CURRENT PAGE CONTEXT (adapt your answer to what the user is currently viewing):
 ${describePage(pathname)}
@@ -143,7 +148,7 @@ Rules:
 - Each [[NAV]] block must contain valid JSON and must appear only after your answer text.`;
 }
 
-const NAV_BLOCK_RE = /\[\[NAV\]\]([\s\S]*?)\[\[\/NAV\]\]/g;
+const NAV_BLOCK_RE = /\[\[NAV\]?\]([\s\S]*?)\[\[\/NAV\]\]/g;
 
 function parseModelOutput(
   raw: string,
@@ -242,7 +247,7 @@ export async function POST(request: NextRequest) {
           body: JSON.stringify({
             model,
             messages,
-            temperature: 0.3,
+            temperature: 0.1,
             max_tokens: 600,
           }),
         });
