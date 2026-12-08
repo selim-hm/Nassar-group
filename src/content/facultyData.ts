@@ -30,7 +30,7 @@ export const facultyData: FacultyContent = {
       name: "ATD",
       role: "Talent Development Certification",
       experience: "Accredited Certification",
-      photo: "/images/atd-logo.png",
+      photo: "/images/atd1-logo.png",
     },
   ],
 };

@@ -342,7 +342,7 @@ export const coursesData: Courses[] = [
         badge: "APTD",
         awardingBody: "ATD",
         awardingBodyAr: "ATD",
-        logo: "/images/atd-logo.png",
+        logo: "/images/aptd-logo.png",
         plans: [
           {
             id: "aptd-coming-soon",

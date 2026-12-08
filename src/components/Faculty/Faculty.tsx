@@ -24,7 +24,7 @@ const Faculty = ({ locale }: Props) => {
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
           {t.faculty.items.map((faculty, index) => (
             <FacultyCard
               key={`${faculty.name}-${index}`}
@@ -37,7 +37,8 @@ const Faculty = ({ locale }: Props) => {
                   "/images/cp-logo.avif",
                   "/images/pmp-logo.jpg",
                   "/images/psp-logo.png",
-                  "/images/atd-logo.png",
+                  "/images/atd1-logo.png",
+                  "/images/hadaf.png",
                 ][index],
               }}
             />
