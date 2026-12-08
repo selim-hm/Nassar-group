@@ -1,20 +1,27 @@
+"use client";
+
 import TestimonialCard from "./TestimonialCard";
 import { TestimonialItem } from "@/types/testimonial";
 
 interface Props {
   items: TestimonialItem[];
-  scrollRef: React.RefObject<HTMLDivElement | null>;
 }
 
-const TestimonialsGrid = ({ items, scrollRef }: Props) => {
+const TestimonialsGrid = ({ items }: Props) => {
+  // Duplicate items once for seamless loop (2x = 50% each)
+  const clonedItems = [...items, ...items];
+
   return (
-    <div
-      ref={scrollRef}
-      className="  pt-6 pb-12      flex gap-6 overflow-x-auto scroll-smooth        scrollbar-hide      "
-    >
-      {items.map((item) => (
-        <TestimonialCard key={item.id} data={item} />
-      ))}
+    <div className="testimonial-marquee-wrapper" dir="ltr">
+      <div className="testimonial-marquee-track" data-testimonial-track>
+        {clonedItems.map((item, index) => (
+          <TestimonialCard
+            key={`${item.id}-${index}`}
+            data={item}
+            data-testimonial-card
+          />
+        ))}
+      </div>
     </div>
   );
 };

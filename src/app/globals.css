@@ -182,6 +182,12 @@ button {
 }
 
 /* ================= Header Toggle Animations ================= */
+.select-none {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
 @keyframes logoFlip {
   0% { transform: rotateY(0deg) scale(1); opacity: 1; }
   45% { transform: rotateY(90deg) scale(0.95); opacity: 0.6; }
@@ -523,6 +529,76 @@ button {
   .loading-status-line {
     animation-duration: 4s;
   }
+}
+
+/* ================= Testimonials Infinite Marquee ================= */
+@keyframes testimonial-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.testimonial-marquee-wrapper {
+  overflow-x: clip;
+  position: relative;
+  width: 100%;
+}
+
+.testimonial-marquee-track {
+  display: flex;
+  gap: 1.5rem; /* 24px */
+  width: max-content;
+  will-change: transform;
+  animation: testimonial-marquee 40s linear infinite;
+}
+
+.testimonial-marquee-wrapper:hover .testimonial-marquee-track,
+.testimonial-marquee-wrapper:focus-within .testimonial-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .testimonial-marquee-track {
+    animation: none;
+  }
+}
+
+/* Edge fade gradients */
+.testimonial-marquee-wrapper::before,
+.testimonial-marquee-wrapper::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6rem; /* 96px */
+  pointer-events: none;
+  z-index: 1;
+}
+
+.testimonial-marquee-wrapper::before {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    var(--color-background),
+    transparent
+  );
+}
+
+.testimonial-marquee-wrapper::after {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    var(--color-background),
+    transparent
+  );
+}
+
+/* Ensure cards don't shrink and respect RTL/LTR */
+.testimonial-marquee-track > * {
+  flex-shrink: 0;
 }
 
 /* إخفاء شريط التمرير بالكامل أثناء شاشة التحميل */
