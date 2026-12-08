@@ -42,7 +42,10 @@ const Courses: FC<Props> = ({ locale }) => {
             const description =
               locale === "ar" ? course.descriptionAr : course.description;
 
-            const isComingSoon = course.slug === "atd-td" || course.slug === "postgraduate";
+            const isComingSoon = course.certifications?.some(
+              (cert) =>
+                cert.plans?.some((plan) => plan.price.includes("Coming Soon"))
+            );
 
             const CardContent = (
               <>

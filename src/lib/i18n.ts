@@ -95,8 +95,9 @@ export const translations = {
         { name: "SHRM", role: "Human Resources Certification", experience: "SHRM-CP® / SHRM-SCP®" },
         { name: "PMI", role: "Project Management Certification", experience: "PMP® / CAPM®" },
         { name: "ASIS", role: "Physical & Industrial Security", experience: "PSP® / CPP®" },
-        { name: "ATD", role: "Talent Development Certification", experience: "APTD® / CPTD® — Coming Soon" },
+        { name: "ATD", role: "Talent Development Certification", experience: "APTD® / CPTD®" },
         { name: "HRDF", role: "Human Resources Development Fund", experience: "Hadaf® / HRDF®" },
+        { name: "CIPD", role: "HR & L&D Professional Qualifications", experience: "CIPD Level 3 / 5 / 7" },
       ],
     },
     testimonials: {
@@ -311,8 +312,9 @@ export const translations = {
         { name: "SHRM", role: "اعتماد الموارد البشرية", experience: "SHRM-CP® / SHRM-SCP®" },
         { name: "PMI", role: "اعتماد إدارة المشروعات", experience: "PMP® / CAPM®" },
         { name: "ASIS", role: "الأمن المادي والصناعي", experience: "PSP® / CPP®" },
-        { name: "ATD", role: "اعتماد تطوير المواهب", experience: "APTD® / CPTD® " },
+        { name: "ATD", role: "اعتماد تطوير المواهب", experience: "APTD® / CPTD®" },
         { name: "HRDF", role: "صندوق تنمية الموارد البشرية", experience: "Hadaf® / HRDF®" },
+        { name: "CIPD", role: "مؤهلات الموارد البشرية وتطوير التعلم المهنية", experience: "CIPD مستوى 3 / 5 / 7" },
       ],
     },
     testimonials: {
