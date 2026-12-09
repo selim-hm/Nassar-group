@@ -1,18 +1,18 @@
 import {
-  GraduationCap,
-  Users,
-  UserCheck,
+  MonitorPlay,
+  Award,
+  ClipboardCheck,
   BookOpen,
-  IndianRupee,
-  ShieldCheck,
+  FileCheck2,
+  CalendarCheck,
 } from "lucide-react";
 import type { ElementType } from "react";
 
 export const highlightsIconMap: Record<string, ElementType> = {
-  faculty: GraduationCap,        // Expert Faculty
-  students: Users,               // Successful Students
-  smallBatch: UserCheck,         // Personalized Attention
-  material: BookOpen,            // Study Material
-  fees: IndianRupee,             // Affordable Fees
-  safe: ShieldCheck,             // Safe Environment
+  faculty: MonitorPlay,        // Live Online Training (evening, flexible)
+  students: Award,             // Internationally Accredited Instructors
+  smallBatch: ClipboardCheck,  // Question Bank +2,000 Questions
+  material: BookOpen,          // Digital Study Kit (keep)
+  fees: FileCheck2,            // Full Application & Exam Support (was IndianRupee)
+  safe: CalendarCheck,         // Ongoing Instructor Follow-up Until Exam Day
 };
