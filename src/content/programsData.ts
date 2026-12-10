@@ -226,7 +226,7 @@ export const programsCategories: ProgramCategory[] = [
         category: "Executive Programs",
         categoryAr: "البرامج المهنية والتنفيذية",
         route: "/programs/professional-masters",
-        pdfBrochure: "/brochures/postgraduate-postgraduate-core.pdf",
+        pdfBrochure: "/brochures/postgraduate-masters.pdf",
         price: "6,000 SAR",
         priceAr: "6,000 ريال",
         isNew: true,

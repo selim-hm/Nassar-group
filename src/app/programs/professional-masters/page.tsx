@@ -90,7 +90,7 @@ const programData = {
   includesFlexiblePayment: true,
   transparencyDisclaimer: "Professional executive program aimed at leadership and practical applied development; does not grant an academic university degree subject to equivalency by higher education ministries. (Not eligible for HRDF support).",
   transparencyDisclaimerAr: "برنامج مهني وتنفيذي يهدف إلى التطوير القيادي والعملي التطبيقي، ولا يمنح درجة أكاديمية جامعية خاضعة للمعادلة الأكاديمية لدى وزارات التعليم العالي. (غير مشمول بدعم هدف).",
-  pdfBrochure: "/brochures/postgraduate-postgraduate-core.pdf",
+  pdfBrochure: "/brochures/postgraduate-masters.pdf",
   whatsappMessage: "I want to book a seat in Professional Master's (MBA) program",
   whatsappMessageAr: "أريد حجز مقعد في برنامج الماجستير المهني (MBA)",
   jsonLdCourse: {
