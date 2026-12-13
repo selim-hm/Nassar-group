@@ -99,7 +99,7 @@ const Courses: FC<Props> = ({ locale }) => {
                       </h3>
                       {program.isNew && (
                         <span className="inline-flex items-center rounded-full bg-[var(--color-accent)]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--color-accent)]">
-                          {isArabic ? "جديد" : "New"}
+                          {isArabic ? "" : ""}
                         </span>
                       )}
                     </div>
