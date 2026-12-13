@@ -5,7 +5,7 @@ import { ContactForm } from "./ContactForm";
 
 const contactData = {
   phone: "+201061286191",
-  email: "nassar.advisory.group@gmail.com",
+  email: "info@nassaradvisory.com",
   address: { ar: "مول داون تاون، السادات، المنوفيه، مصر", en: "Downtown Mall, Sadat, Monufia, Egypt" },
   mapEmbedUrl:
     "https://www.google.com/maps?q=30.3726356,30.4995043&z=15&output=embed",
