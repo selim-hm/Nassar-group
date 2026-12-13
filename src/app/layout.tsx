@@ -115,6 +115,14 @@ export const metadata: Metadata = {
     "Professional certification prep Riyadh",
     "Online executive education Middle East",
   ],
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    shortcut: [
+      { url: "/favicon.ico" },
+    ],
+  },
   alternates: {
     canonical: "https://www.nassaradvisory.com",
   },
@@ -182,7 +190,7 @@ const jsonLd = {
         "Nassar Consulting",
       ],
       url: "https://www.nassaradvisory.com",
-      logo: "https://www.nassaradvisory.com/og-image.png",
+      logo: "https://www.nassaradvisory.com/favicon.ico",
       email: "info@nassaradvisory.com",
       contactPoint: [
         {
